@@ -7,46 +7,13 @@ export default {
   theme: {
     container: {
       center: true,
-      padding: "var(--gutter)",
+      padding: "2rem",
       screens: {
-        sm: "640px",
-        md: "768px",
-        lg: "992px",
-        xl: "1200px",
         "2xl": "1400px",
       },
     },
     extend: {
-      fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
-      },
-      fontSize: {
-        h1: "var(--fs-h1)",
-        h2: "var(--fs-h2)",
-        h3: "var(--fs-h3)",
-        body: "var(--fs-body)",
-        caption: "var(--fs-caption)",
-      },
-      spacing: {
-        xxs: "var(--space-xxs)",
-        xs: "var(--space-xs)",
-        sm: "var(--space-sm)",
-        md: "var(--space-md)",
-        lg: "var(--space-lg)",
-        xl: "var(--space-xl)",
-      },
       colors: {
-        // Brand colors
-        bg: "hsl(var(--bg))",
-        text: "hsl(var(--text))",
-        muted: "hsl(var(--muted))",
-        accent: "hsl(var(--accent))",
-        "accent-2": "hsl(var(--accent-2))",
-        success: "hsl(var(--success))",
-        black: "hsl(var(--black))",
-
-        // Tailwind compatibility
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -65,11 +32,11 @@ export default {
           foreground: "hsl(var(--destructive-foreground))",
         },
         muted: {
-          DEFAULT: "hsl(var(--muted-bg))",
+          DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
         },
         accent: {
-          DEFAULT: "hsl(var(--accent-bg))",
+          DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
         popover: {
@@ -80,21 +47,21 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        sidebar: {
+          DEFAULT: "hsl(var(--sidebar-background))",
+          foreground: "hsl(var(--sidebar-foreground))",
+          primary: "hsl(var(--sidebar-primary))",
+          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
+          accent: "hsl(var(--sidebar-accent))",
+          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
+          border: "hsl(var(--sidebar-border))",
+          ring: "hsl(var(--sidebar-ring))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
-        md: "var(--radius-md)",
-        sm: "var(--radius-sm)",
-      },
-      boxShadow: {
-        custom: "var(--shadow)",
-      },
-      transitionDuration: {
-        fast: "var(--fast)",
-        med: "var(--med)",
-      },
-      transitionTimingFunction: {
-        ease: "var(--ease)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {
         "accordion-down": {
@@ -113,16 +80,10 @@ export default {
             height: "0",
           },
         },
-        pulse: {
-          "0%": { transform: "scale(1)" },
-          "50%": { transform: "scale(1.02)" },
-          "100%": { transform: "scale(1)" },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        pulse: "pulse 800ms ease-in-out 1",
       },
     },
   },

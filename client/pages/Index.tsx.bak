@@ -1,0 +1,3425 @@
+import { useState } from "react";
+
+const RawImg = ({ image, alt, loading, css, ...props }) => {
+  return (
+    <img 
+      src={image} 
+      alt={alt} 
+      loading={loading} 
+      style={css} 
+      {...props} 
+    />
+  );
+};
+
+export default function Index() {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+
+  return (
+    <div
+      style={{
+        pointerEvents: "auto",
+        color: "rgb(2, 8, 23)",
+        backgroundColor: "rgb(255, 255, 255)",
+        font: '400 16px/24px ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
+      }}
+    >
+      <section
+        style={{
+          backgroundColor: "rgb(255, 255, 255)",
+          padding: "20px 20px 0",
+        }}
+      >
+        <div
+          style={{
+            backgroundColor: "rgb(236, 234, 254)",
+            borderBottomLeftRadius: "40px",
+            borderBottomRightRadius: "40px",
+            borderRadius: "40px",
+            borderTopLeftRadius: "40px",
+            borderTopRightRadius: "40px",
+            maxWidth: "1400px",
+            overflowX: "hidden",
+            overflowY: "hidden",
+            position: "relative",
+            zIndex: "1",
+            margin: "0 auto",
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "rgb(16, 10, 62)",
+              borderColor: "rgb(255, 255, 255)",
+              color: "rgb(255, 255, 255)",
+              outlineColor: "rgb(255, 255, 255)",
+              overflowX: "hidden",
+              overflowY: "hidden",
+              position: "relative",
+              textDecorationColor: "rgb(255, 255, 255)",
+              textEmphasisColor: "rgb(255, 255, 255)",
+              width: "100%",
+            }}
+          >
+            <div
+              style={{
+                alignItems: "center",
+                borderColor: "rgb(255, 255, 255)",
+                color: "rgb(255, 255, 255)",
+                display: "flex",
+                gap: "normal 14px",
+                justifyContent: "center",
+                outlineColor: "rgb(255, 255, 255)",
+                textAlign: "center",
+                textDecorationColor: "rgb(255, 255, 255)",
+                textEmphasisColor: "rgb(255, 255, 255)",
+                padding: "12px 0",
+              }}
+            >
+              <div
+                style={{
+                  alignItems: "center",
+                  borderColor: "rgb(255, 255, 255)",
+                  color: "rgb(255, 255, 255)",
+                  display: "flex",
+                  justifyContent: "flex-start",
+                  outlineColor: "rgb(255, 255, 255)",
+                  textAlign: "center",
+                  textDecorationColor: "rgb(255, 255, 255)",
+                  textEmphasisColor: "rgb(255, 255, 255)",
+                }}
+              >
+                <div
+                  style={{
+                    alignItems: "center",
+                    borderColor: "rgb(255, 255, 255)",
+                    color: "rgb(255, 255, 255)",
+                    display: "flex",
+                    justifyContent: "flex-start",
+                    outlineColor: "rgb(255, 255, 255)",
+                    textAlign: "center",
+                    textDecorationColor: "rgb(255, 255, 255)",
+                    textEmphasisColor: "rgb(255, 255, 255)",
+                  }}
+                >
+                  <div
+                    style={{
+                      alignItems: "center",
+                      borderColor: "rgb(255, 255, 255)",
+                      color: "rgb(255, 255, 255)",
+                      display: "flex",
+                      gap: "normal 24px",
+                      justifyContent: "center",
+                      outlineColor: "rgb(255, 255, 255)",
+                      textAlign: "center",
+                      textDecorationColor: "rgb(255, 255, 255)",
+                      textEmphasisColor: "rgb(255, 255, 255)",
+                      transformStyle: "preserve-3d",
+                      willChange: "transform",
+                      transform: "matrix(1, 0, 0, 1, -399.064, 0)",
+                    }}
+                  >
+                    {[...Array(6)].map((_, i) => (
+                      <div key={i} style={{ alignItems: "center", display: "flex", gap: "24px" }}>
+                        <div
+                          style={{
+                            borderColor: "rgb(255, 255, 255)",
+                            color: "rgb(255, 255, 255)",
+                            outlineColor: "rgb(255, 255, 255)",
+                            textAlign: "center",
+                            textDecorationColor: "rgb(255, 255, 255)",
+                            textEmphasisColor: "rgb(255, 255, 255)",
+                          }}
+                        >
+                          Subscribe and save 15%
+                        </div>
+                        <div
+                          style={{
+                            alignItems: "center",
+                            borderColor: "rgb(255, 255, 255)",
+                            color: "rgb(255, 255, 255)",
+                            display: "flex",
+                            height: "16px",
+                            justifyContent: "center",
+                            marginTop: "-2px",
+                            outlineColor: "rgb(255, 255, 255)",
+                            textAlign: "center",
+                            textDecorationColor: "rgb(255, 255, 255)",
+                            textEmphasisColor: "rgb(255, 255, 255)",
+                            width: "16px",
+                          }}
+                        >
+                          <RawImg
+                            loading="eager"
+                            alt="Star Icon - Gummie Webflow Template"
+                            image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a39dbde14c1564f7e403a4_star-icon-gummie-x-webflow-template.svg"
+                            style={{
+                              borderColor: "rgb(255, 255, 255)",
+                              color: "rgb(255, 255, 255)",
+                              maxWidth: "100%",
+                              outlineColor: "rgb(255, 255, 255)",
+                              overflowClipMargin: "content-box",
+                              overflowX: "clip",
+                              overflowY: "clip",
+                              textAlign: "center",
+                              textDecorationColor: "rgb(255, 255, 255)",
+                              textEmphasisColor: "rgb(255, 255, 255)",
+                              verticalAlign: "middle",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            role="banner"
+            style={{
+              position: "relative",
+              width: "100%",
+              zIndex: "1000",
+              padding: "24px 0",
+            }}
+          >
+            <div
+              style={{
+                maxWidth: "1272px",
+                margin: "0 auto",
+                padding: "0 24px",
+              }}
+            >
+              <div
+                style={{
+                  alignItems: "center",
+                  display: "flex",
+                  gap: "normal 32px",
+                  justifyContent: "space-between",
+                }}
+              >
+                <div
+                  style={{
+                    maxWidth: "140px",
+                  }}
+                >
+                  <a
+                    href="#"
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      cursor: "pointer",
+                      display: "inline-block",
+                      maxWidth: "100%",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecoration: "underline solid rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textDecorationLine: "underline",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                      transitionDuration: "0.3s",
+                      transitionProperty: "transform",
+                    }}
+                  >
+                    <RawImg
+                      alt="Header Logo - Gummie Webflow Template"
+                      image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a25cedc68e0ac9b777aa9e_header-logo-gummie-x-webflow-template.svg"
+                      style={{
+                        borderColor: "rgb(16, 10, 62)",
+                        color: "rgb(16, 10, 62)",
+                        cursor: "pointer",
+                        display: "inline-block",
+                        maxWidth: "100%",
+                        outlineColor: "rgb(16, 10, 62)",
+                        overflowClipMargin: "content-box",
+                        overflowX: "clip",
+                        overflowY: "clip",
+                        textDecorationColor: "rgb(16, 10, 62)",
+                        textEmphasisColor: "rgb(16, 10, 62)",
+                        verticalAlign: "middle",
+                      }}
+                    />
+                  </a>
+                </div>
+                <div
+                  style={{
+                    alignItems: "center",
+                    display: "flex",
+                    gap: "normal 24px",
+                    justifyContent: "center",
+                  }}
+                >
+                  <nav
+                    role="navigation"
+                    style={{
+                      float: "right",
+                      position: "relative",
+                    }}
+                  >
+                    <ul
+                      role="list"
+                      style={{
+                        alignItems: "center",
+                        display: "flex",
+                        gap: "normal 24px",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <li style={{ display: "list-item", textAlign: "left" }}>
+                        <a
+                          href="#"
+                          style={{
+                            borderColor: "rgb(16, 10, 62)",
+                            color: "rgb(16, 10, 62)",
+                            cursor: "pointer",
+                            display: "flex",
+                            gap: "8px",
+                            lineHeight: "22.5px",
+                            maxWidth: "100%",
+                            outlineColor: "rgb(16, 10, 62)",
+                            textAlign: "left",
+                            textDecorationColor: "rgb(16, 10, 62)",
+                            textEmphasisColor: "rgb(16, 10, 62)",
+                            transitionDuration: "0.3s",
+                            transitionProperty: "color",
+                          }}
+                        >
+                          <div>Home</div>
+                        </a>
+                      </li>
+                      <li style={{ display: "list-item", textAlign: "left" }}>
+                        <a
+                          href="#"
+                          style={{
+                            borderColor: "rgb(16, 10, 62)",
+                            color: "rgb(16, 10, 62)",
+                            cursor: "pointer",
+                            display: "flex",
+                            gap: "8px",
+                            lineHeight: "22.5px",
+                            maxWidth: "100%",
+                            outlineColor: "rgb(16, 10, 62)",
+                            textAlign: "left",
+                            textDecorationColor: "rgb(16, 10, 62)",
+                            textEmphasisColor: "rgb(16, 10, 62)",
+                            transitionDuration: "0.3s",
+                            transitionProperty: "color",
+                          }}
+                        >
+                          <div>About</div>
+                        </a>
+                      </li>
+                      <li style={{ display: "list-item", textAlign: "left" }}>
+                        <div
+                          style={{
+                            display: "inline-block",
+                            maxWidth: "1272px",
+                            position: "relative",
+                            textAlign: "left",
+                            zIndex: "900",
+                            margin: "0 auto",
+                          }}
+                        >
+                          <div
+                            onClick={() => setDropdownOpen(!dropdownOpen)}
+                            style={{
+                              alignItems: "center",
+                              borderColor: "rgb(25, 33, 61)",
+                              color: "rgb(25, 33, 61)",
+                              cursor: "pointer",
+                              display: "flex",
+                              gap: "4px",
+                              lineHeight: "22.5px",
+                              outlineColor: "rgb(25, 33, 61)",
+                              position: "relative",
+                              textAlign: "left",
+                              textDecorationColor: "rgb(25, 33, 61)",
+                              textEmphasisColor: "rgb(25, 33, 61)",
+                              textWrap: "nowrap",
+                              userSelect: "none",
+                              verticalAlign: "top",
+                              whiteSpace: "nowrap",
+                              margin: "0 auto",
+                            }}
+                          >
+                            <div>Pages</div>
+                            <div style={{ fontFamily: '"Icon Rounded", sans-serif' }}>▼</div>
+                          </div>
+                        </div>
+                      </li>
+                    </ul>
+                  </nav>
+                  <div style={{ position: "relative" }}>
+                    <a
+                      href="#"
+                      onClick={() => setCartOpen(!cartOpen)}
+                      style={{
+                        alignItems: "center",
+                        borderColor: "rgb(16, 10, 62)",
+                        color: "rgb(16, 10, 62)",
+                        cursor: "pointer",
+                        display: "flex",
+                        lineHeight: "22.5px",
+                        maxWidth: "100%",
+                        outlineColor: "rgb(16, 10, 62)",
+                        textDecorationColor: "rgb(16, 10, 62)",
+                        textEmphasisColor: "rgb(16, 10, 62)",
+                        textWrap: "nowrap",
+                        transitionDuration: "0.3s",
+                        transitionProperty: "none",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      <div>Cart (</div>
+                      <div
+                        style={{
+                          backgroundColor: "rgba(255, 255, 255, 0)",
+                          borderRadius: "9px",
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          cursor: "pointer",
+                          lineHeight: "22.5px",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textAlign: "center",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                          textWrap: "nowrap",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        0
+                      </div>
+                      <div>)</div>
+                    </a>
+                  </div>
+                  <div>
+                    <a
+                      href="#"
+                      style={{
+                        alignItems: "center",
+                        backgroundColor: "rgb(129, 134, 255)",
+                        borderBottom: "1px solid rgb(129, 134, 255)",
+                        borderBottomLeftRadius: "300px",
+                        borderBottomRightRadius: "300px",
+                        borderBottomStyle: "solid",
+                        borderBottomWidth: "1px",
+                        borderLeft: "1px solid rgb(129, 134, 255)",
+                        borderLeftStyle: "solid",
+                        borderLeftWidth: "1px",
+                        borderRadius: "300px",
+                        borderRight: "1px solid rgb(129, 134, 255)",
+                        borderRightStyle: "solid",
+                        borderRightWidth: "1px",
+                        borderTop: "1px solid rgb(129, 134, 255)",
+                        borderTopLeftRadius: "300px",
+                        borderTopRightRadius: "300px",
+                        borderTopStyle: "solid",
+                        borderTopWidth: "1px",
+                        color: "rgb(255, 255, 255)",
+                        cursor: "pointer",
+                        display: "flex",
+                        gap: "8px",
+                        justifyContent: "center",
+                        lineHeight: "22.5px",
+                        maxWidth: "100%",
+                        minHeight: "48px",
+                        outlineColor: "rgb(255, 255, 255)",
+                        textAlign: "center",
+                        textDecorationColor: "rgb(255, 255, 255)",
+                        textEmphasisColor: "rgb(255, 255, 255)",
+                        transformStyle: "preserve-3d",
+                        transitionDuration: "0.3s",
+                        transitionProperty: "transform",
+                        padding: "12px 40px",
+                        border: "1px solid rgb(129, 134, 255)",
+                      }}
+                    >
+                      <div
+                        style={{
+                          borderColor: "rgb(255, 255, 255)",
+                          color: "rgb(255, 255, 255)",
+                          cursor: "pointer",
+                          lineHeight: "22.5px",
+                          marginTop: "2px",
+                          outlineColor: "rgb(255, 255, 255)",
+                          textAlign: "center",
+                          textDecorationColor: "rgb(255, 255, 255)",
+                          textEmphasisColor: "rgb(255, 255, 255)",
+                        }}
+                      >
+                        Order now
+                      </div>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style={{ marginTop: "48px" }}>
+            <div
+              style={{
+                maxWidth: "1272px",
+                margin: "0 auto",
+                padding: "0 24px",
+              }}
+            >
+              <div
+                style={{
+                  maxWidth: "760px",
+                  margin: "0 auto",
+                }}
+              >
+                <div
+                  style={{
+                    textAlign: "center",
+                    transformStyle: "preserve-3d",
+                    transform: "matrix(1, 0, 0, 1, 0, 0)",
+                  }}
+                >
+                  <h1
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "60px",
+                      letterSpacing: "-1.8px",
+                      lineHeight: "66.9px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textAlign: "center",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    Experience the sleep you deserve tonight.
+                  </h1>
+                  <div
+                    style={{
+                      marginTop: "16px",
+                      textAlign: "center",
+                    }}
+                  >
+                    <div
+                      style={{
+                        maxWidth: "640px",
+                        textAlign: "center",
+                        margin: "0 auto",
+                      }}
+                    >
+                      <p style={{ textAlign: "center" }}>
+                        Lorem ipsum dolor sit amet consectetur fusce ut viverra
+                        leo felis urna libero risus viverra ullamcorper ut id
+                        venenatis orci tincidunt.
+                      </p>
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      marginTop: "24px",
+                      textAlign: "center",
+                    }}
+                  >
+                    <div
+                      style={{
+                        alignItems: "center",
+                        display: "flex",
+                        gap: "16px",
+                        justifyContent: "center",
+                        textAlign: "center",
+                      }}
+                    >
+                      <a
+                        href="#"
+                        style={{
+                          alignItems: "center",
+                          backgroundColor: "rgb(129, 134, 255)",
+                          borderBottom: "1px solid rgb(129, 134, 255)",
+                          borderBottomLeftRadius: "300px",
+                          borderBottomRightRadius: "300px",
+                          borderBottomStyle: "solid",
+                          borderBottomWidth: "1px",
+                          borderLeft: "1px solid rgb(129, 134, 255)",
+                          borderLeftStyle: "solid",
+                          borderLeftWidth: "1px",
+                          borderRadius: "300px",
+                          borderRight: "1px solid rgb(129, 134, 255)",
+                          borderRightStyle: "solid",
+                          borderRightWidth: "1px",
+                          borderTop: "1px solid rgb(129, 134, 255)",
+                          borderTopLeftRadius: "300px",
+                          borderTopRightRadius: "300px",
+                          borderTopStyle: "solid",
+                          borderTopWidth: "1px",
+                          color: "rgb(255, 255, 255)",
+                          cursor: "pointer",
+                          display: "flex",
+                          gap: "8px",
+                          justifyContent: "center",
+                          lineHeight: "22.5px",
+                          maxWidth: "100%",
+                          minHeight: "48px",
+                          outlineColor: "rgb(255, 255, 255)",
+                          textAlign: "center",
+                          textDecorationColor: "rgb(255, 255, 255)",
+                          textEmphasisColor: "rgb(255, 255, 255)",
+                          transformStyle: "preserve-3d",
+                          transitionDuration: "0.3s",
+                          transitionProperty: "transform",
+                          padding: "12px 40px",
+                          border: "1px solid rgb(129, 134, 255)",
+                        }}
+                      >
+                        <div
+                          style={{
+                            borderColor: "rgb(255, 255, 255)",
+                            color: "rgb(255, 255, 255)",
+                            cursor: "pointer",
+                            lineHeight: "22.5px",
+                            marginTop: "2px",
+                            outlineColor: "rgb(255, 255, 255)",
+                            textAlign: "center",
+                            textDecorationColor: "rgb(255, 255, 255)",
+                            textEmphasisColor: "rgb(255, 255, 255)",
+                          }}
+                        >
+                          Order now
+                        </div>
+                      </a>
+                      <a
+                        href="#"
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          cursor: "pointer",
+                          display: "flex",
+                          gap: "8px",
+                          lineHeight: "22.5px",
+                          maxWidth: "100%",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textAlign: "center",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                          transitionDuration: "0.3s",
+                          transitionProperty: "color",
+                        }}
+                      >
+                        <div>Learn more</div>
+                        <div style={{ fontFamily: '"Icon Rounded", sans-serif' }}>→</div>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
+              marginTop: "-20%",
+              overflowX: "hidden",
+              overflowY: "hidden",
+              position: "relative",
+              zIndex: "-1",
+            }}
+          >
+            <RawImg
+              loading="eager"
+              alt="Hero V1 - Gummie Webflow Template"
+              image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3a1144a26b9843180c249_hero-v1-image-gummie-x-webflow-template.jpg"
+              style={{
+                display: "inline-block",
+                maxWidth: "100%",
+                overflowClipMargin: "content-box",
+                overflowX: "clip",
+                overflowY: "clip",
+                verticalAlign: "middle",
+              }}
+            />
+          </div>
+        </div>
+      </section>
+      <section
+        style={{
+          backgroundColor: "rgb(255, 255, 255)",
+          padding: "180px 0",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1272px",
+            margin: "0 auto",
+            padding: "0 24px",
+          }}
+        >
+          <div
+            style={{
+              display: "grid",
+              gap: "48px",
+              gridTemplate: "auto / 1fr 1fr",
+              gridTemplateRows: "auto",
+            }}
+          >
+            <div
+              style={{
+                alignSelf: "center",
+                maxWidth: "460px",
+                transformStyle: "preserve-3d",
+                transform: "matrix(1, 0, 0, 1, 0, 0)",
+              }}
+            >
+              <RawImg
+                loading="eager"
+                alt="Melatonin Icon - Gummie Webflow Template"
+                image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3a48e21d4edc53677a4e7_melatonin-icon-gummie-x-webflow-template.svg"
+                style={{
+                  display: "inline-block",
+                  maxWidth: "100%",
+                  overflowClipMargin: "content-box",
+                  overflowX: "clip",
+                  overflowY: "clip",
+                  verticalAlign: "middle",
+                }}
+              />
+              <div style={{ marginTop: "24px" }}>
+                <h2
+                  style={{
+                    borderColor: "rgb(16, 10, 62)",
+                    color: "rgb(16, 10, 62)",
+                    fontSize: "48px",
+                    letterSpacing: "-1.44px",
+                    lineHeight: "60px",
+                    outlineColor: "rgb(16, 10, 62)",
+                    textDecorationColor: "rgb(16, 10, 62)",
+                    textEmphasisColor: "rgb(16, 10, 62)",
+                  }}
+                >
+                  Harnessing nature for restful nights
+                </h2>
+              </div>
+              <div style={{ marginTop: "12px" }}>
+                <p>
+                  Lorem ipsum dolor sit amet consectetur fusce ut viverra leo
+                  felis urna libero risus viverra ullamcorper ut id venenatis
+                  orci tincidunt semper.
+                </p>
+              </div>
+              <div style={{ marginTop: "24px" }}>
+                <div
+                  style={{
+                    alignItems: "center",
+                    display: "flex",
+                    gap: "16px",
+                    justifyContent: "flex-start",
+                  }}
+                >
+                  <a
+                    href="#"
+                    style={{
+                      alignItems: "center",
+                      backgroundColor: "rgb(129, 134, 255)",
+                      borderBottom: "1px solid rgb(129, 134, 255)",
+                      borderBottomLeftRadius: "300px",
+                      borderBottomRightRadius: "300px",
+                      borderBottomStyle: "solid",
+                      borderBottomWidth: "1px",
+                      borderLeft: "1px solid rgb(129, 134, 255)",
+                      borderLeftStyle: "solid",
+                      borderLeftWidth: "1px",
+                      borderRadius: "300px",
+                      borderRight: "1px solid rgb(129, 134, 255)",
+                      borderRightStyle: "solid",
+                      borderRightWidth: "1px",
+                      borderTop: "1px solid rgb(129, 134, 255)",
+                      borderTopLeftRadius: "300px",
+                      borderTopRightRadius: "300px",
+                      borderTopStyle: "solid",
+                      borderTopWidth: "1px",
+                      color: "rgb(255, 255, 255)",
+                      cursor: "pointer",
+                      display: "flex",
+                      gap: "8px",
+                      justifyContent: "center",
+                      lineHeight: "22.5px",
+                      maxWidth: "100%",
+                      minHeight: "48px",
+                      outlineColor: "rgb(255, 255, 255)",
+                      textAlign: "center",
+                      textDecorationColor: "rgb(255, 255, 255)",
+                      textEmphasisColor: "rgb(255, 255, 255)",
+                      transformStyle: "preserve-3d",
+                      transitionDuration: "0.3s",
+                      transitionProperty: "transform",
+                      padding: "12px 40px",
+                      border: "1px solid rgb(129, 134, 255)",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderColor: "rgb(255, 255, 255)",
+                        color: "rgb(255, 255, 255)",
+                        cursor: "pointer",
+                        lineHeight: "22.5px",
+                        marginTop: "2px",
+                        outlineColor: "rgb(255, 255, 255)",
+                        textAlign: "center",
+                        textDecorationColor: "rgb(255, 255, 255)",
+                        textEmphasisColor: "rgb(255, 255, 255)",
+                      }}
+                    >
+                      Order now
+                    </div>
+                  </a>
+                  <a
+                    href="#"
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      cursor: "pointer",
+                      display: "flex",
+                      gap: "8px",
+                      lineHeight: "22.5px",
+                      maxWidth: "100%",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                      transitionDuration: "0.3s",
+                      transitionProperty: "color",
+                    }}
+                  >
+                    <div>Learn more</div>
+                    <div style={{ fontFamily: '"Icon Rounded", sans-serif' }}>→</div>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div
+              style={{
+                alignSelf: "stretch",
+                justifySelf: "end",
+                maxWidth: "560px",
+              }}
+            >
+              <RawImg
+                loading="eager"
+                alt="Harnessing Nature For Restful Nights - Gummie Webflow Template"
+                image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3a5a9a958597831034e12_harnessing-nature-for-restful-nights-gummie-x-webflow-template-p-1080.jpg"
+                style={{
+                  borderBottomLeftRadius: "40px",
+                  borderBottomRightRadius: "40px",
+                  borderRadius: "40px",
+                  borderTopLeftRadius: "40px",
+                  borderTopRightRadius: "40px",
+                  display: "inline-block",
+                  height: "100%",
+                  maxWidth: "100%",
+                  objectFit: "cover",
+                  overflowClipMargin: "content-box",
+                  overflowX: "clip",
+                  overflowY: "clip",
+                  verticalAlign: "middle",
+                  width: "100%",
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
+        style={{
+          backgroundColor: "rgb(255, 255, 255)",
+          marginTop: "-5px",
+          padding: "0 24px",
+        }}
+      >
+        <div
+          style={{
+            backgroundColor: "rgb(255, 248, 240)",
+            borderBottomLeftRadius: "40px",
+            borderBottomRightRadius: "40px",
+            borderRadius: "40px",
+            borderTopLeftRadius: "40px",
+            borderTopRightRadius: "40px",
+            maxWidth: "1400px",
+            overflowX: "hidden",
+            overflowY: "hidden",
+            position: "relative",
+            margin: "-90px auto 0",
+            padding: "140px 0",
+          }}
+        >
+          <div
+            style={{
+              maxWidth: "1272px",
+              margin: "0 auto",
+              padding: "0 24px",
+            }}
+          >
+            <div
+              style={{
+                maxWidth: "640px",
+                transformStyle: "preserve-3d",
+                transform: "matrix(1, 0, 0, 1, 0, 0)",
+                margin: "0 auto",
+              }}
+            >
+              <div style={{ position: "relative", zIndex: "1" }}>
+                <div style={{ textAlign: "center" }}>
+                  <h2
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "48px",
+                      letterSpacing: "-1.44px",
+                      lineHeight: "60px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textAlign: "center",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    Meet the ingredients behind your dreams
+                  </h2>
+                  <div style={{ marginTop: "12px", textAlign: "center" }}>
+                    <p style={{ textAlign: "center" }}>
+                      Lorem ipsum dolor sit amet consectetur fusce ut viverra
+                      leo felis urna libero risus viverra ullamcorper ut id
+                      venenatis orci tincidunt semper.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "grid",
+                gap: "64px",
+                gridTemplate: "auto / 0.25fr 0.25fr",
+                gridTemplateRows: "auto",
+                justifyContent: "space-between",
+                position: "relative",
+                width: "100%",
+                zIndex: "1",
+                margin: "16px 0 80px",
+              }}
+            >
+              {[
+                { name: "Melatonin", image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3a48e21d4edc53677a4e7_melatonin-icon-gummie-x-webflow-template.svg" },
+                { name: "Valerian root", image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3aa996292c4acf1ca37db_valerian-gummie-x-webflow-template.svg" },
+                { name: "Chamomile", image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3aa99c3bf956b5ab676dc_chamomile-gummie-x-webflow-template.svg" },
+                { name: "Magnesium", image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3aa999e6459eb21a1e219_magnesium-gummie-x-webflow-template.svg" }
+              ].map((ingredient, index) => (
+                <div
+                  key={index}
+                  style={{
+                    alignItems: "center",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "center",
+                    textAlign: "center",
+                    transformStyle: "preserve-3d",
+                    transform: "matrix(1, 0, 0, 1, 0, 0)",
+                  }}
+                >
+                  <RawImg
+                    loading="eager"
+                    alt={`${ingredient.name} Icon - Gummie Webflow Template`}
+                    image={ingredient.image}
+                    style={{
+                      maxWidth: "100%",
+                      overflowClipMargin: "content-box",
+                      overflowX: "clip",
+                      overflowY: "clip",
+                      textAlign: "center",
+                      verticalAlign: "middle",
+                    }}
+                  />
+                  <div style={{ marginTop: "16px", textAlign: "center" }}>
+                    <h3
+                      style={{
+                        borderColor: "rgb(16, 10, 62)",
+                        color: "rgb(16, 10, 62)",
+                        fontSize: "30px",
+                        letterSpacing: "-0.9px",
+                        lineHeight: "37.5px",
+                        outlineColor: "rgb(16, 10, 62)",
+                        textAlign: "center",
+                        textDecorationColor: "rgb(16, 10, 62)",
+                        textEmphasisColor: "rgb(16, 10, 62)",
+                      }}
+                    >
+                      {ingredient.name}
+                    </h3>
+                  </div>
+                  <div style={{ marginTop: "4px", textAlign: "center" }}>
+                    <p style={{ textAlign: "center" }}>
+                      Eu viverra malesuada pulvinar potenti maecenas lobortis in
+                      in ultrices aliquet urna lectus.
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ position: "relative", zIndex: "1" }}>
+              <div
+                style={{
+                  alignItems: "center",
+                  display: "flex",
+                  gap: "16px",
+                  justifyContent: "center",
+                  transformStyle: "preserve-3d",
+                  transform: "matrix(1, 0, 0, 1, 0, 0)",
+                }}
+              >
+                <a
+                  href="#"
+                  style={{
+                    alignItems: "center",
+                    backgroundColor: "rgb(129, 134, 255)",
+                    borderBottom: "1px solid rgb(129, 134, 255)",
+                    borderBottomLeftRadius: "300px",
+                    borderBottomRightRadius: "300px",
+                    borderBottomStyle: "solid",
+                    borderBottomWidth: "1px",
+                    borderLeft: "1px solid rgb(129, 134, 255)",
+                    borderLeftStyle: "solid",
+                    borderLeftWidth: "1px",
+                    borderRadius: "300px",
+                    borderRight: "1px solid rgb(129, 134, 255)",
+                    borderRightStyle: "solid",
+                    borderRightWidth: "1px",
+                    borderTop: "1px solid rgb(129, 134, 255)",
+                    borderTopLeftRadius: "300px",
+                    borderTopRightRadius: "300px",
+                    borderTopStyle: "solid",
+                    borderTopWidth: "1px",
+                    color: "rgb(255, 255, 255)",
+                    cursor: "pointer",
+                    display: "flex",
+                    gap: "8px",
+                    justifyContent: "center",
+                    lineHeight: "22.5px",
+                    maxWidth: "100%",
+                    minHeight: "48px",
+                    outlineColor: "rgb(255, 255, 255)",
+                    textAlign: "center",
+                    textDecorationColor: "rgb(255, 255, 255)",
+                    textEmphasisColor: "rgb(255, 255, 255)",
+                    transformStyle: "preserve-3d",
+                    transitionDuration: "0.3s",
+                    transitionProperty: "transform",
+                    padding: "12px 40px",
+                    border: "1px solid rgb(129, 134, 255)",
+                  }}
+                >
+                  <div
+                    style={{
+                      borderColor: "rgb(255, 255, 255)",
+                      color: "rgb(255, 255, 255)",
+                      cursor: "pointer",
+                      lineHeight: "22.5px",
+                      marginTop: "2px",
+                      outlineColor: "rgb(255, 255, 255)",
+                      textAlign: "center",
+                      textDecorationColor: "rgb(255, 255, 255)",
+                      textEmphasisColor: "rgb(255, 255, 255)",
+                    }}
+                  >
+                    Order now
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+          <RawImg
+            alt="Meet The Ingredients - Gummie Webflow Template"
+            loading="eager"
+            image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3a874f4e2e56166d163c1_meet-the-ingredients-gummie-x-webflow-template.jpg"
+            css={{
+              bottom: "0%",
+              height: "66%",
+              left: "0%",
+              objectFit: "cover",
+              objectPosition: "50% 0%",
+              overflowClipMargin: "content-box",
+              overflowX: "clip",
+              overflowY: "clip",
+              position: "absolute",
+              right: "0%",
+              verticalAlign: "middle",
+              width: "100%",
+            }}
+          />
+        </div>
+      </section>
+      <section
+        style={{
+          overflowX: "hidden",
+          overflowY: "hidden",
+          backgroundColor: "rgb(255, 255, 255)",
+          marginBottom: "80px",
+          padding: "180px 0",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1272px",
+            margin: "0 auto",
+            padding: "0 24px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-start",
+              position: "relative",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                maxWidth: "495px",
+                position: "relative",
+                zIndex: "2",
+                padding: "68px 80px 156px 0",
+              }}
+            >
+              <div style={{ position: "relative", zIndex: "1" }}>
+                <h2
+                  style={{
+                    borderColor: "rgb(16, 10, 62)",
+                    color: "rgb(16, 10, 62)",
+                    fontSize: "48px",
+                    letterSpacing: "-1.44px",
+                    lineHeight: "60px",
+                    outlineColor: "rgb(16, 10, 62)",
+                    textDecorationColor: "rgb(16, 10, 62)",
+                    textEmphasisColor: "rgb(16, 10, 62)",
+                  }}
+                >
+                  Find your perfect sleep companion{" "}
+                </h2>
+                <div style={{ marginTop: "8px" }}>
+                  <p>
+                    Lorem ipsum dolor sit amet consectetur fauscet ut viverra
+                    leo felis urna libero risus viverra ullamcorper ut id
+                    venenatis orci.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div
+              style={{
+                clear: "both",
+                height: "100%",
+                textAlign: "center",
+              }}
+            >
+              <div
+                style={{
+                  height: "100%",
+                  left: "0px",
+                  maxWidth: "415px",
+                  position: "relative",
+                  right: "0px",
+                  textAlign: "center",
+                  textWrap: "nowrap",
+                  whiteSpace: "nowrap",
+                  zIndex: "1",
+                }}
+              >
+                <div
+                  style={{
+                    display: "inline-block",
+                    filter: "blur(0px)",
+                    height: "100%",
+                    marginRight: "24px",
+                    position: "relative",
+                    textAlign: "left",
+                    transitionBehavior: "normal, normal",
+                    transitionDelay: "0s, 0s",
+                    transitionDuration: "0s, 0.5s",
+                    transitionProperty: "all, transform",
+                    transitionTimingFunction: "ease, ease",
+                    verticalAlign: "top",
+                    width: "100%",
+                    transform: "matrix(1, 0, 0, 1, 0, 0)",
+                  }}
+                >
+                  <div style={{ textAlign: "left" }}>
+                    <div style={{ textAlign: "left" }}>
+                      <div style={{ textAlign: "left" }}>
+                        <a
+                          href="#"
+                          style={{
+                            backgroundColor: "rgb(247, 246, 255)",
+                            borderBottomLeftRadius: "40px",
+                            borderBottomRightRadius: "40px",
+                            borderColor: "rgb(16, 10, 62)",
+                            borderRadius: "40px",
+                            borderTopLeftRadius: "40px",
+                            borderTopRightRadius: "40px",
+                            color: "rgb(16, 10, 62)",
+                            cursor: "pointer",
+                            display: "flex",
+                            flexDirection: "column",
+                            maxWidth: "100%",
+                            outlineColor: "rgb(16, 10, 62)",
+                            overflowX: "hidden",
+                            overflowY: "hidden",
+                            position: "relative",
+                            textAlign: "left",
+                            textDecorationColor: "rgb(16, 10, 62)",
+                            textEmphasisColor: "rgb(16, 10, 62)",
+                            transformStyle: "preserve-3d",
+                            transitionDuration: "0.3s",
+                            transitionProperty: "transform",
+                            padding: "32px",
+                          }}
+                        >
+                          <RawImg
+                            loading="eager"
+                            alt="Mixed Berry Bliss"
+                            image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea607/67a52ef7cf6e8d6ddd6ef354_mixed-berry-bliss-gummie-x-webflow-template.png"
+                            style={{
+                              borderColor: "rgb(16, 10, 62)",
+                              color: "rgb(16, 10, 62)",
+                              cursor: "pointer",
+                              maxWidth: "70%",
+                              outlineColor: "rgb(16, 10, 62)",
+                              overflowClipMargin: "content-box",
+                              overflowX: "clip",
+                              overflowY: "clip",
+                              textAlign: "left",
+                              textDecorationColor: "rgb(16, 10, 62)",
+                              textEmphasisColor: "rgb(16, 10, 62)",
+                              verticalAlign: "middle",
+                              margin: "0 auto 12px",
+                            }}
+                          />
+                          <div>
+                            <h3
+                              style={{
+                                borderColor: "rgb(16, 10, 62)",
+                                color: "rgb(16, 10, 62)",
+                                cursor: "pointer",
+                                fontSize: "24px",
+                                letterSpacing: "-0.72px",
+                                lineHeight: "30px",
+                                outlineColor: "rgb(16, 10, 62)",
+                                textAlign: "left",
+                                textDecorationColor: "rgb(16, 10, 62)",
+                                textEmphasisColor: "rgb(16, 10, 62)",
+                              }}
+                            >
+                              Mixed Berry Bliss
+                            </h3>
+                            <div style={{ marginTop: "4px" }}>
+                              <p>
+                                Lorem ipsum dolor sit consectetur fusce ut
+                                viverra leo felis urna libero.
+                              </p>
+                            </div>
+                            <div style={{ marginTop: "16px" }}>
+                              <div
+                                style={{
+                                  alignItems: "center",
+                                  display: "flex",
+                                  justifyContent: "flex-start",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    alignItems: "center",
+                                    backgroundColor: "rgb(231, 228, 255)",
+                                    borderBottomLeftRadius: "300px",
+                                    borderBottomRightRadius: "300px",
+                                    borderColor: "rgb(16, 10, 62)",
+                                    borderRadius: "300px",
+                                    borderTopLeftRadius: "300px",
+                                    borderTopRightRadius: "300px",
+                                    color: "rgb(16, 10, 62)",
+                                    cursor: "pointer",
+                                    display: "flex",
+                                    gap: "16px",
+                                    justifyContent: "center",
+                                    lineHeight: "22.5px",
+                                    outlineColor: "rgb(16, 10, 62)",
+                                    textAlign: "left",
+                                    textDecorationColor: "rgb(16, 10, 62)",
+                                    textEmphasisColor: "rgb(16, 10, 62)",
+                                    padding: "8px 16px",
+                                  }}
+                                >
+                                  <div
+                                    style={{
+                                      borderColor: "rgb(16, 10, 62)",
+                                      color: "rgb(16, 10, 62)",
+                                      cursor: "pointer",
+                                      lineHeight: "22.5px",
+                                      marginTop: "2px",
+                                      outlineColor: "rgb(16, 10, 62)",
+                                      textAlign: "left",
+                                      textDecorationColor: "rgb(16, 10, 62)",
+                                      textEmphasisColor: "rgb(16, 10, 62)",
+                                    }}
+                                  >
+                                    $ 32.00 USD
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div
+                            style={{
+                              position: "absolute",
+                              right: "20px",
+                              top: "20px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                alignItems: "center",
+                                backgroundColor: "rgb(129, 134, 255)",
+                                borderBottom: "1px solid rgb(129, 134, 255)",
+                                borderBottomLeftRadius: "50%",
+                                borderBottomRightRadius: "50%",
+                                borderBottomStyle: "solid",
+                                borderBottomWidth: "1px",
+                                borderLeft: "1px solid rgb(129, 134, 255)",
+                                borderLeftStyle: "solid",
+                                borderLeftWidth: "1px",
+                                borderRadius: "50%",
+                                borderRight: "1px solid rgb(129, 134, 255)",
+                                borderRightStyle: "solid",
+                                borderRightWidth: "1px",
+                                borderTop: "1px solid rgb(129, 134, 255)",
+                                borderTopLeftRadius: "50%",
+                                borderTopRightRadius: "50%",
+                                borderTopStyle: "solid",
+                                borderTopWidth: "1px",
+                                color: "rgb(255, 255, 255)",
+                                cursor: "pointer",
+                                display: "flex",
+                                height: "40px",
+                                justifyContent: "center",
+                                lineHeight: "20px",
+                                minHeight: "40px",
+                                minWidth: "40px",
+                                outlineColor: "rgb(255, 255, 255)",
+                                textAlign: "center",
+                                textDecorationColor: "rgb(255, 255, 255)",
+                                textEmphasisColor: "rgb(255, 255, 255)",
+                                transformStyle: "preserve-3d",
+                                transitionDuration: "0.3s",
+                                transitionProperty: "transform",
+                                width: "40px",
+                                border: "1px solid rgb(129, 134, 255)",
+                              }}
+                            >
+                              <div
+                                style={{
+                                  borderColor: "rgb(255, 255, 255)",
+                                  color: "rgb(255, 255, 255)",
+                                  cursor: "pointer",
+                                  fontFamily: '"Icon Rounded", sans-serif',
+                                  lineHeight: "20px",
+                                  outlineColor: "rgb(255, 255, 255)",
+                                  textAlign: "center",
+                                  textDecorationColor: "rgb(255, 255, 255)",
+                                  textEmphasisColor: "rgb(255, 255, 255)",
+                                }}
+                              >
+                                +
+                              </div>
+                            </div>
+                          </div>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
+        style={{
+          backgroundColor: "rgb(255, 255, 255)",
+          padding: "0 24px",
+        }}
+      >
+        <div
+          style={{
+            display: "grid",
+            gap: "24px",
+            gridGap: "24px",
+            gridRowGap: "24px",
+            gridTemplate: "auto / 1fr 1fr",
+            gridTemplateRows: "auto",
+            justifyItems: "stretch",
+            maxWidth: "1400px",
+            rowGap: "24px",
+            margin: "-94px auto 0",
+          }}
+        >
+          <RawImg
+            alt="CTA V1 Image - Gummie Webflow Template"
+            loading="eager"
+            image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3b223b15f383b86e73db5_cta-v1-image-gummie-x-webflow-template.jpg"
+            css={{
+              borderBottomLeftRadius: "40px",
+              borderBottomRightRadius: "40px",
+              borderRadius: "40px",
+              borderTopLeftRadius: "40px",
+              borderTopRightRadius: "40px",
+              height: "100%",
+              maxWidth: "100%",
+              objectFit: "cover",
+              overflowClipMargin: "content-box",
+              overflowX: "clip",
+              overflowY: "clip",
+              verticalAlign: "middle",
+              width: "100%",
+            }}
+          />
+          <div
+            style={{
+              alignItems: "center",
+              backgroundColor: "rgb(16, 10, 62)",
+              borderBottomLeftRadius: "40px",
+              borderBottomRightRadius: "40px",
+              borderRadius: "40px",
+              borderTopLeftRadius: "40px",
+              borderTopRightRadius: "40px",
+              display: "flex",
+              flexDirection: "column",
+              flexFlow: "column nowrap",
+              justifyContent: "center",
+              overflowX: "hidden",
+              overflowY: "hidden",
+              padding: "64px 40px",
+            }}
+          >
+            <div
+              style={{
+                maxWidth: "420px",
+              }}
+            >
+              <div
+                style={{
+                  textAlign: "center",
+                }}
+              >
+                <h2
+                  style={{
+                    borderColor: "rgb(255, 255, 255)",
+                    color: "rgb(255, 255, 255)",
+                    fontSize: "48px",
+                    letterSpacing: "-1.44px",
+                    lineHeight: "60px",
+                    outlineColor: "rgb(255, 255, 255)",
+                    textAlign: "center",
+                    textDecorationColor: "rgb(255, 255, 255)",
+                    textEmphasisColor: "rgb(255, 255, 255)",
+                  }}
+                >
+                  <span>Transform your sleep tonight</span>
+                  <br />
+                </h2>
+                <div
+                  style={{
+                    marginTop: "12px",
+                    textAlign: "center",
+                  }}
+                >
+                  <p
+                    style={{
+                      borderColor: "rgb(234, 234, 242)",
+                      color: "rgb(234, 234, 242)",
+                      outlineColor: "rgb(234, 234, 242)",
+                      textAlign: "center",
+                      textDecorationColor: "rgb(234, 234, 242)",
+                      textEmphasisColor: "rgb(234, 234, 242)",
+                    }}
+                  >
+                    Lorem ipsum dolor amet consectetur. Et porta enim
+                    laoreet sed. Morbi imnteger sem cursus et arcu dolor
+                    phasellus facilisi velit.
+                  </p>
+                </div>
+                <div
+                  style={{
+                    marginTop: "24px",
+                    textAlign: "center",
+                  }}
+                >
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "16px",
+                      gridGap: "16px",
+                      gridRowGap: "16px",
+                      justifyContent: "center",
+                      rowGap: "16px",
+                      textAlign: "center",
+                    }}
+                  >
+                    <a
+                      href="https://gummietemplate.webflow.io/shop-pages/products"
+                      style={{
+                        alignItems: "center",
+                        backgroundColor: "rgb(129, 134, 255)",
+                        borderBottom: "1px solid rgb(129, 134, 255)",
+                        borderBottomLeftRadius: "300px",
+                        borderBottomRightRadius: "300px",
+                        borderBottomStyle: "solid",
+                        borderBottomWidth: "1px",
+                        borderLeft: "1px solid rgb(129, 134, 255)",
+                        borderLeftStyle: "solid",
+                        borderLeftWidth: "1px",
+                        borderRadius: "300px",
+                        borderRight: "1px solid rgb(129, 134, 255)",
+                        borderRightStyle: "solid",
+                        borderRightWidth: "1px",
+                        borderTop: "1px solid rgb(129, 134, 255)",
+                        borderTopLeftRadius: "300px",
+                        borderTopRightRadius: "300px",
+                        borderTopStyle: "solid",
+                        borderTopWidth: "1px",
+                        color: "rgb(255, 255, 255)",
+                        cursor: "pointer",
+                        display: "flex",
+                        gap: "8px",
+                        gridArea: "span 1 / span 1 / span 1 / span 1",
+                        gridGap: "8px",
+                        gridRow: "span 1 / span 1",
+                        gridRowGap: "8px",
+                        justifyContent: "center",
+                        lineHeight: "22.5px",
+                        maxWidth: "100%",
+                        minHeight: "48px",
+                        outlineColor: "rgb(255, 255, 255)",
+                        rowGap: "8px",
+                        textAlign: "center",
+                        textDecorationColor: "rgb(255, 255, 255)",
+                        textEmphasisColor: "rgb(255, 255, 255)",
+                        transformStyle: "preserve-3d",
+                        transitionDuration: "0.3s",
+                        transitionProperty: "transform",
+                        padding: "12px 40px",
+                        border: "1px solid rgb(129, 134, 255)",
+                      }}
+                    >
+                      <div
+                        style={{
+                          borderColor: "rgb(255, 255, 255)",
+                          color: "rgb(255, 255, 255)",
+                          cursor: "pointer",
+                          lineHeight: "22.5px",
+                          marginTop: "2px",
+                          outlineColor: "rgb(255, 255, 255)",
+                          textAlign: "center",
+                          textDecorationColor: "rgb(255, 255, 255)",
+                          textEmphasisColor: "rgb(255, 255, 255)",
+                        }}
+                      >
+                        Order now
+                      </div>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
+        style={{
+          overflowX: "hidden",
+          overflowY: "hidden",
+          backgroundColor: "rgb(255, 255, 255)",
+          padding: "180px 0",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1272px",
+            margin: "0 auto",
+            padding: "0 24px",
+          }}
+        >
+          <div
+            style={{
+              maxWidth: "500px",
+              transformStyle: "preserve-3d",
+              transform: "matrix(1, 0, 0, 1, 0, 0)",
+              margin: "0 auto",
+            }}
+          >
+            <div
+              style={{
+                textAlign: "center",
+              }}
+            >
+              <h2
+                style={{
+                  borderColor: "rgb(16, 10, 62)",
+                  color: "rgb(16, 10, 62)",
+                  fontSize: "48px",
+                  letterSpacing: "-1.44px",
+                  lineHeight: "60px",
+                  outlineColor: "rgb(16, 10, 62)",
+                  textAlign: "center",
+                  textDecorationColor: "rgb(16, 10, 62)",
+                  textEmphasisColor: "rgb(16, 10, 62)",
+                }}
+              >
+                What our great customers say
+              </h2>
+              <div
+                style={{
+                  marginTop: "12px",
+                  textAlign: "center",
+                }}
+              >
+                <p
+                  style={{
+                    textAlign: "center",
+                  }}
+                >
+                  Lorem ipsum dolor sit amet consectetur fusce ut viverra leo
+                  felis urna libero risus viverra ullamcorper ut id.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
+              marginTop: "48px",
+            }}
+          >
+            <div
+              style={{
+                alignItems: "center",
+                display: "flex",
+                justifyContent: "center",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  gap: "24px",
+                  gridGap: "24px",
+                  gridRowGap: "24px",
+                  paddingRight: "24px",
+                  rowGap: "24px",
+                  transformStyle: "preserve-3d",
+                  willChange: "transform",
+                  transform: "matrix(1, 0, 0, 1, -1557.62, 0)",
+                  "@media (max-width: 991px)": {
+                    transform: "matrix(1, 0, 0, 1, -1557.77, 0)",
+                  },
+                  "@media (max-width: 640px)": {
+                    transform: "matrix(1, 0, 0, 1, -1568.51, 0)",
+                  },
+                }}
+              >
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "Finally sleeping through the night—these gummies are a
+                    total lifesaver!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="John Carter - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d31560513466a6e63e4d_john-carter-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        John Carter
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>New York, NY</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "The flavors are amazing, and my sleep quality has improved
+                    drastically!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Sophie Moore - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d315ae6a28982775c93b_sophie-moore-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Sophie Moore
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>San Francisco, CA</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "I fall asleep faster and wake up feeling refreshed every
+                    single morning."
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Matt Cannon - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d316020d5f9311526ce0_matt-cannon-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Matt Cannon
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>London, UK</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "These gummies taste great and work like magic. Highly
+                    recommend them!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Lily Woods - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d47dffd7d968ddc5b4f6_lily-woods-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Lilly Woods
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>Los  Angeles, CA</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "24px",
+                  gridGap: "24px",
+                  gridRowGap: "24px",
+                  paddingRight: "24px",
+                  rowGap: "24px",
+                  transformStyle: "preserve-3d",
+                  willChange: "transform",
+                  transform: "matrix(1, 0, 0, 1, -1557.62, 0)",
+                  "@media (max-width: 991px)": {
+                    transform: "matrix(1, 0, 0, 1, -1557.77, 0)",
+                  },
+                  "@media (max-width: 640px)": {
+                    transform: "matrix(1, 0, 0, 1, -1568.51, 0)",
+                  },
+                }}
+              >
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "Finally sleeping through the night—these gummies are a
+                    total lifesaver!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="John Carter - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d31560513466a6e63e4d_john-carter-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        John Carter
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>New York, NY</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "The flavors are amazing, and my sleep quality has improved
+                    drastically!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Sophie Moore - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d315ae6a28982775c93b_sophie-moore-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Sophie Moore
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>San Francisco, CA</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "I fall asleep faster and wake up feeling refreshed every
+                    single morning."
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Matt Cannon - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d316020d5f9311526ce0_matt-cannon-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Matt Cannon
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>London, UK</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "These gummies taste great and work like magic. Highly
+                    recommend them!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Lily Woods - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d47dffd7d968ddc5b4f6_lily-woods-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Lilly Woods
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>Los  Angeles, CA</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "24px",
+                  gridGap: "24px",
+                  gridRowGap: "24px",
+                  paddingRight: "24px",
+                  rowGap: "24px",
+                  transformStyle: "preserve-3d",
+                  willChange: "transform",
+                  transform: "matrix(1, 0, 0, 1, -1557.62, 0)",
+                  "@media (max-width: 991px)": {
+                    transform: "matrix(1, 0, 0, 1, -1557.77, 0)",
+                  },
+                  "@media (max-width: 640px)": {
+                    transform: "matrix(1, 0, 0, 1, -1568.51, 0)",
+                  },
+                }}
+              >
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "Finally sleeping through the night—these gummies are a
+                    total lifesaver!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="John Carter - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d31560513466a6e63e4d_john-carter-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        John Carter
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>New York, NY</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "The flavors are amazing, and my sleep quality has improved
+                    drastically!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Sophie Moore - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d315ae6a28982775c93b_sophie-moore-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Sophie Moore
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>San Francisco, CA</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "I fall asleep faster and wake up feeling refreshed every
+                    single morning."
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Matt Cannon - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d316020d5f9311526ce0_matt-cannon-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Matt Cannon
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>London, UK</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "These gummies taste great and work like magic. Highly
+                    recommend them!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Lily Woods - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d47dffd7d968ddc5b4f6_lily-woods-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Lilly Woods
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>Los  Angeles, CA</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "24px",
+                  gridGap: "24px",
+                  gridRowGap: "24px",
+                  paddingRight: "24px",
+                  rowGap: "24px",
+                  transformStyle: "preserve-3d",
+                  willChange: "transform",
+                  transform: "matrix(1, 0, 0, 1, -1557.62, 0)",
+                  "@media (max-width: 991px)": {
+                    transform: "matrix(1, 0, 0, 1, -1557.77, 0)",
+                  },
+                  "@media (max-width: 640px)": {
+                    transform: "matrix(1, 0, 0, 1, -1568.51, 0)",
+                  },
+                }}
+              >
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "Finally sleeping through the night—these gummies are a
+                    total lifesaver!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="John Carter - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d31560513466a6e63e4d_john-carter-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        John Carter
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>New York, NY</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "The flavors are amazing, and my sleep quality has improved
+                    drastically!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Sophie Moore - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d315ae6a28982775c93b_sophie-moore-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Sophie Moore
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>San Francisco, CA</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "I fall asleep faster and wake up feeling refreshed every
+                    single morning."
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Matt Cannon - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d316020d5f9311526ce0_matt-cannon-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Matt Cannon
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>London, UK</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    backgroundColor: "rgb(247, 246, 255)",
+                    borderBottomLeftRadius: "40px",
+                    borderBottomRightRadius: "40px",
+                    borderRadius: "40px",
+                    borderTopLeftRadius: "40px",
+                    borderTopRightRadius: "40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    flexFlow: "column nowrap",
+                    gap: "40px normal",
+                    gridGap: "40px normal",
+                    gridRowGap: "40px",
+                    justifyContent: "space-between",
+                    maxWidth: "390px",
+                    overflowX: "hidden",
+                    overflowY: "hidden",
+                    rowGap: "40px",
+                    padding: "40px",
+                  }}
+                >
+                  <h3
+                    style={{
+                      borderColor: "rgb(16, 10, 62)",
+                      color: "rgb(16, 10, 62)",
+                      fontSize: "24px",
+                      letterSpacing: "-0.72px",
+                      lineHeight: "30px",
+                      outlineColor: "rgb(16, 10, 62)",
+                      textDecorationColor: "rgb(16, 10, 62)",
+                      textEmphasisColor: "rgb(16, 10, 62)",
+                    }}
+                  >
+                    "These gummies taste great and work like magic. Highly
+                    recommend them!"
+                  </h3>
+                  <div
+                    style={{
+                      alignItems: "center",
+                      display: "flex",
+                      gap: "12px",
+                      gridGap: "12px",
+                      gridRowGap: "12px",
+                      justifyContent: "flex-start",
+                      rowGap: "12px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottomLeftRadius: "8px",
+                        borderBottomRightRadius: "8px",
+                        borderRadius: "8px",
+                        borderTopLeftRadius: "8px",
+                        borderTopRightRadius: "8px",
+                        display: "flex",
+                        height: "64px",
+                        minHeight: "64px",
+                        minWidth: "64px",
+                        overflowX: "hidden",
+                        overflowY: "hidden",
+                        position: "relative",
+                        width: "64px",
+                      }}
+                    >
+                      <RawImg
+                        alt="Lily Woods - Gummie Webflow Template"
+                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/6823d47dffd7d968ddc5b4f6_lily-woods-avatar-large-gummie-webflow-ecommerce-template-p-1080.jpg"
+                        style={{
+                          borderBottomLeftRadius: "50%",
+                          borderBottomRightRadius: "50%",
+                          borderRadius: "50%",
+                          borderTopLeftRadius: "50%",
+                          borderTopRightRadius: "50%",
+                          gridArea: "span 1 / span 1 / span 1 / span 1",
+                          gridRow: "span 1 / span 1",
+                          maxWidth: "100%",
+                          overflowClipMargin: "content-box",
+                          overflowX: "clip",
+                          overflowY: "clip",
+                          verticalAlign: "middle",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                    <div style={{}}>
+                      <div
+                        style={{
+                          borderColor: "rgb(16, 10, 62)",
+                          color: "rgb(16, 10, 62)",
+                          outlineColor: "rgb(16, 10, 62)",
+                          textDecorationColor: "rgb(16, 10, 62)",
+                          textEmphasisColor: "rgb(16, 10, 62)",
+                        }}
+                      >
+                        Lilly Woods
+                      </div>
+                      <div style={{}}>
+                        <div style={{}}>Los  Angeles, CA</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
+              marginTop: "48px",
+            }}
+          >
+            <div
+              style={{
+                alignItems: "center",
+                display: "flex",
+                gap: "16px",
+                gridGap: "16px",
+                gridRowGap: "16px",
+                justifyContent: "center",
+                rowGap: "16px",
+                transformStyle: "preserve-3d",
+                transform: "matrix(1, 0, 0, 1, 0, 0)",
+              }}
+            >
+              <a
+                href="https://gummietemplate.webflow.io/shop-pages/products"
+                style={{
+                  alignItems: "center",
+                  backgroundColor: "rgb(129, 134, 255)",
+                  borderBottom: "1px solid rgb(129, 134, 255)",
+                  borderBottomLeftRadius: "300px",
+                  borderBottomRightRadius: "300px",
+                  borderBottomStyle: "solid",
+                  borderBottomWidth: "1px",
+                  borderLeft: "1px solid rgb(129, 134, 255)",
+                  borderLeftStyle: "solid",
+                  borderLeftWidth: "1px",
+                  borderRadius: "300px",
+                  borderRight: "1px solid rgb(129, 134, 255)",
+                  borderRightStyle: "solid",
+                  borderRightWidth: "1px",
+                  borderTop: "1px solid rgb(129, 134, 255)",
+                  borderTopLeftRadius: "300px",
+                  borderTopRightRadius: "300px",
+                  borderTopStyle: "solid",
+                  borderTopWidth: "1px",
+                  color: "rgb(255, 255, 255)",
+                  cursor: "pointer",
+                  display: "flex",
+                  gap: "8px",
+                  gridArea: "span 1 / span 1 / span 1 / span 1",
+                  gridGap: "8px",
+                  gridRow: "span 1 / span 1",
+                  gridRowGap: "8px",
+                  justifyContent: "center",
+                  lineHeight: "22.5px",
+                  maxWidth: "100%",
+                  minHeight: "48px",
+                  outlineColor: "rgb(255, 255, 255)",
+                  rowGap: "8px",
+                  textAlign: "center",
+                  textDecorationColor: "rgb(255, 255, 255)",
+                  textEmphasisColor: "rgb(255, 255, 255)",
+                  transformStyle: "preserve-3d",
+                  transitionDuration: "0.3s",
+                  transitionProperty: "transform",
+                  padding: "12px 40px",
+                  border: "1px solid rgb(129, 134, 255)",
+                }}
+              >
+                <div
+                  style={{
+                    borderColor: "rgb(255, 255, 255)",
+                    color: "rgb(255, 255, 255)",
+                    cursor: "pointer",
+                    lineHeight: "22.5px",
+                    marginTop: "2px",
+                    outlineColor: "rgb(255, 255, 255)",
+                    textAlign: "center",
+                    textDecorationColor: "rgb(255, 255, 255)",
+                    textEmphasisColor: "rgb(255, 255, 255)",
+                  }}
+                >
+                  Order now
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
