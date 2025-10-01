@@ -1,374 +1,833 @@
-import { useCart } from "../contexts/CartContext";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useMemo, useState } from "react";
-import { RawImg } from "@components";
+import { ArrowLeft, CreditCard, Mail, Check, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useCart } from "@/contexts/CartContext";
+import { countries } from "@shared/countries";
 
-const onlyDigits = (v: string) => v.replace(/\D+/g, "");
-
-function luhnCheck(num: string) {
-  let sum = 0;
-  let shouldDouble = false;
-  for (let i = num.length - 1; i >= 0; i--) {
-    let digit = parseInt(num.charAt(i), 10);
-    if (Number.isNaN(digit)) return false;
-    if (shouldDouble) {
-      digit *= 2;
-      if (digit > 9) digit -= 9;
-    }
-    sum += digit;
-    shouldDouble = !shouldDouble;
-  }
-  return sum % 10 === 0;
+interface FormData {
+  email: string;
+  firstName: string;
+  lastName: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  country: string;
+  cardNumber: string;
+  expiryDate: string;
+  cvv: string;
+  cardHolder: string;
 }
 
-const schema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, "Wpisz imię i nazwisko")
-    .regex(/^[A-Za-zÀ-ÿ'\- ]+$/u, "Dozwolone tylko litery, spacje, łącznik i apostrof"),
-  email: z.string().trim().email("Wpisz poprawny e‑mail"),
-  phone: z
-    .string()
-    .transform((v) => onlyDigits(v))
-    .refine((v) => v.length >= 7 && v.length <= 15, "Wpisz 7–15 cyfr"),
-  address1: z.string().trim().min(5, "Wpisz poprawny adres"),
-  address2: z.string().trim().optional(),
-  city: z.string().trim().min(2, "Wpisz miasto"),
-  state: z.string().trim().min(2, "Wpisz województwo/region"),
-  postalCode: z
-    .string()
-    .transform((v) => v.replace(/[^A-Za-z0-9\- ]+/g, ""))
-    .refine((v) => v.length >= 3 && v.length <= 10, "Wpisz prawidłowy kod"),
-  country: z.string().trim().min(2, "Wpisz kraj"),
-  cardName: z
-    .string()
-    .trim()
-    .min(2, "Wpisz nazwisko posiadacza karty")
-    .regex(/^[A-Za-zÀ-ÿ'\- ]+$/u, "Dozwolone tylko litery, spacje, łącznik i apostrof"),
-  cardNumber: z
-    .string()
-    .transform((v) => onlyDigits(v))
-    .refine((v) => v.length >= 12 && v.length <= 19, "Enter 12–19 digits")
-    .refine((v) => luhnCheck(v), "Nieprawidłowy numer karty"),
-  expiry: z
-    .string()
-    .transform((v) => v.replace(/[^0-9/]/g, ""))
-    .refine((v) => /^\d{2}\/\d{2}$/.test(v), "Użyj MM/RR")
-    .refine((v) => {
-      const [mm, yy] = v.split("/");
-      const month = parseInt(mm, 10);
-      if (month < 1 || month > 12) return false;
-      const year = 2000 + parseInt(yy, 10);
-      const now = new Date();
-      const endOfMonth = new Date(year, month, 0, 23, 59, 59, 999);
-      return endOfMonth >= now;
-    }, "Data karty wygasła"),
-  cvc: z
-    .string()
-    .transform((v) => onlyDigits(v))
-    .refine((v) => v.length === 3 || v.length === 4, "Wpisz 3 lub 4 cyfry"),
-});
+interface FormErrors {
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  address?: string;
+  city?: string;
+  postalCode?: string;
+  country?: string;
+  cardNumber?: string;
+  expiryDate?: string;
+  cvv?: string;
+  cardHolder?: string;
+}
 
-type FormData = z.infer<typeof schema>;
+type FlowStage = "idle" | "processing" | "3ds_intro" | "3ds_challenge" | "rejected" | "completed";
 
-export default function Kasa() {
-  const { state, clearCart } = useCart();
+export default function Checkout() {
+  const { cartItem, removeFromCart } = useCart();
   const navigate = useNavigate();
-  const [submitting, setSubmitting] = useState(false);
-  const [stage, setStage] = useState<"idle" | "processing" | "launching" | "otp" | "verifying" | "declined">("idle");
-  const [cardLast4, setCardLast4] = useState<string>("");
+  const [formData, setFormData] = useState<FormData>({
+    email: "",
+    firstName: "",
+    lastName: "",
+    address: "",
+    city: "",
+    postalCode: "",
+    country: "",
+    cardNumber: "",
+    expiryDate: "",
+    cvv: "",
+    cardHolder: "",
+  });
+
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [stage, setStage] = useState<FlowStage>("idle");
+
   const [otp, setOtp] = useState("");
-  const [otpError, setOtpError] = useState("");
-  const [otpTimer, setOtpTimer] = useState(30);
+  const [otpError, setOtpError] = useState<string | undefined>(undefined);
+  const [resendSeconds, setResendSeconds] = useState(30);
+  const [canResend, setCanResend] = useState(false);
+  const timersRef = useRef<number[]>([]);
+  const resendIntervalRef = useRef<number | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    setValue,
-    getValues,
-  } = useForm<FormData>({ resolver: zodResolver(schema), mode: "onBlur" });
-
-  const items = state.items;
-  const total = useMemo(() => 0, [state.itemCount]);
+  // Redirect if no item in cart
+  useEffect(() => {
+    if (!cartItem) {
+      navigate("/shop");
+    }
+  }, [cartItem, navigate]);
 
   useEffect(() => {
-    // Enforce sanitized inputs while typing
-    const handleFormat = (e: Event) => {
-      const target = e.target as HTMLInputElement;
-      if (!target || !target.name) return;
-      if (target.name === "cardNumber" || target.name === "cvc" || target.name === "phone") {
-        const digits = onlyDigits(target.value);
-        setValue(target.name as any, digits, { shouldValidate: false, shouldDirty: true });
-      } else if (target.name === "expiry") {
-        const raw = target.value.replace(/[^0-9]/g, "");
-        const mm = raw.slice(0, 2);
-        const yy = raw.slice(2, 4);
-        const formatted = yy ? `${mm}/${yy}` : mm;
-        setValue("expiry", formatted, { shouldValidate: false, shouldDirty: true });
+    return () => {
+      timersRef.current.forEach((t) => clearTimeout(t));
+      timersRef.current = [];
+      if (resendIntervalRef.current) {
+        clearInterval(resendIntervalRef.current);
+        resendIntervalRef.current = null;
       }
     };
-    const node = document.getElementById("checkout-form");
-    node?.addEventListener("input", handleFormat);
-    return () => node?.removeEventListener("input", handleFormat);
-  }, [setValue]);
+  }, []);
 
-  useEffect(() => {
-    if (stage !== "otp") return;
-    if (otpTimer <= 0) return;
-    const id = setInterval(() => setOtpTimer((t) => (t > 0 ? t - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [stage, otpTimer]);
+  if (!cartItem) {
+    return null;
+  }
 
-  const onSubmit = async (_data: FormData) => {
-    setSubmitting(true);
-    setOtp("");
-    setOtpError("");
-    const digits = onlyDigits(getValues("cardNumber"));
-    setCardLast4(digits.slice(-4));
-    setStage("processing");
-    setTimeout(() => {
-      setStage("launching");
-      setTimeout(() => {
-        setSubmitting(false);
-        setOtpTimer(30);
-        setStage("otp");
-      }, 3000);
-    }, 3000);
+  const luhnCheck = (num: string): boolean => {
+    let sum = 0;
+    let shouldDouble = false;
+    for (let i = num.length - 1; i >= 0; i--) {
+      let digit = parseInt(num[i], 10);
+      if (shouldDouble) {
+        digit *= 2;
+        if (digit > 9) digit -= 9;
+      }
+      sum += digit;
+      shouldDouble = !shouldDouble;
+    }
+    return sum % 10 === 0;
   };
 
-  const handleZweryfikujOtp = async () => {
-    setOtpError("");
-    const code = onlyDigits(otp);
-    if (code.length !== 6) {
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {};
+
+    // Email validation (optional)
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (formData.email.trim() && !emailRegex.test(formData.email)) {
+      newErrors.email = "Podaj poprawny adres e‑mail";
+    }
+
+    const nameRegex = /^[\p{L}\p{M}'\- ]+$/u;
+
+    // Name validation
+    if (!formData.firstName.trim()) {
+      newErrors.firstName = "Imię jest wymagane";
+    } else if (!nameRegex.test(formData.firstName)) {
+      newErrors.firstName = "Dozwolone są tylko litery, spacje, łączniki i apostrofy";
+    }
+    if (!formData.lastName.trim()) {
+      newErrors.lastName = "Nazwisko jest wymagane";
+    } else if (!nameRegex.test(formData.lastName)) {
+      newErrors.lastName = "Dozwolone są tylko litery, spacje, łączniki i apostrofy";
+    }
+
+    // Adres validation
+    if (!formData.address.trim()) {
+      newErrors.address = "Adres jest wymagany";
+    }
+    if (!formData.city.trim()) {
+      newErrors.city = "Miasto jest wymagane";
+    } else if (!nameRegex.test(formData.city)) {
+      newErrors.city = "Dozwolone są tylko litery, spacje, łączniki i apostrofy";
+    }
+    if (!formData.postalCode.trim()) {
+      newErrors.postalCode = "Kod pocztowy jest wymagany";
+    } else {
+      const pc = formData.postalCode.trim();
+      const pcRegex = /^[A-Za-z0-9][A-Za-z0-9 \-]{1,8}[A-Za-z0-9]$/;
+      if (pc.length < 3 || pc.length > 10 || !pcRegex.test(pc)) {
+        newErrors.postalCode = "Użyj 3–10 znaków (litery/cyfry; dozwolone spacje lub łączniki)";
+      }
+    }
+    if (!formData.country.trim()) {
+      newErrors.country = "Kraj jest wymagany";
+    }
+
+    // Card validation
+    const rawCard = formData.cardNumber.replace(/\s/g, "");
+    if (!rawCard.trim()) {
+      newErrors.cardNumber = "Numer karty jest wymagany";
+    } else if (!/^\d{16}$/.test(rawCard) || !luhnCheck(rawCard)) {
+      newErrors.cardNumber = "Podaj poprawny numer karty";
+    }
+
+    const expiryRegex = /^(0[1-9]|1[0-2])\/\d{2}$/;
+    if (!formData.expiryDate.trim()) {
+      newErrors.expiryDate = "Data ważności jest wymagana";
+    } else if (!expiryRegex.test(formData.expiryDate)) {
+      newErrors.expiryDate = "Podaj poprawną datę ważności (MM/RR)";
+    } else {
+      const [mmStr, yyStr] = formData.expiryDate.split("/");
+      const mm = parseInt(mmStr, 10);
+      const yy = parseInt(yyStr, 10);
+      const year = 2000 + yy;
+      const minYear = 2025;
+      const minMonth = 9;
+      if (year < minYear || (year === minYear && mm < minMonth)) {
+        newErrors.expiryDate = "Data ważności musi być nie wcześniejsza niż 09/2025";
+      }
+    }
+
+    const cvvRegex = /^\d{3,4}$/;
+    if (!formData.cvv.trim()) {
+      newErrors.cvv = "Kod CVV jest wymagany";
+    } else if (!cvvRegex.test(formData.cvv)) {
+      newErrors.cvv = "Podaj poprawny kod CVV";
+    }
+
+    if (!formData.cardHolder.trim()) {
+      newErrors.cardHolder = "Imię i nazwisko posiadacza karty są wymagane";
+    } else if (!nameRegex.test(formData.cardHolder)) {
+      newErrors.cardHolder = "Dozwolone są tylko litery, spacje, łączniki i apostrofy";
+    } else {
+      const parts = formData.cardHolder.trim().split(/\s+/);
+      if (parts.length < 2) {
+        newErrors.cardHolder = "Wpisz imię i nazwisko";
+      }
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
+    const { name, value } = e.target;
+
+    // Format card number
+    if (name === "cardNumber") {
+      const formatted = value
+        .replace(/\D/g, "")
+        .replace(/(.{4})/g, "$1 ")
+        .trim()
+        .slice(0, 19);
+      setFormData((prev) => ({ ...prev, [name]: formatted }));
+    }
+    // Format expiry date
+    else if (name === "expiryDate") {
+      const formatted = value
+        .replace(/\D/g, "")
+        .slice(0, 4)
+        .replace(/(\d{2})(\d{0,2})/, (m, a, b) => (b ? `${a}/${b}` : a));
+      setFormData((prev) => ({ ...prev, [name]: formatted }));
+    }
+    // Format CVV
+    else if (name === "cvv") {
+      const formatted = value.replace(/\D/g, "").slice(0, 4);
+      setFormData((prev) => ({ ...prev, [name]: formatted }));
+    }
+    // Numeric postal code
+    else if (name === "postalCode") {
+      const formatted = value
+        .toUpperCase()
+        .replace(/[^A-Z0-9 \-]/g, "")
+        .slice(0, 10);
+      setFormData((prev) => ({ ...prev, [name]: formatted }));
+    }
+    // Text-only fields (supporting unicode letters)
+    else if (
+      name === "firstName" ||
+      name === "lastName" ||
+      name === "city" ||
+      name === "cardHolder"
+    ) {
+      const formatted = value.replace(/[^\p{L}\p{M}\s'\-]/gu, "");
+      setFormData((prev) => ({ ...prev, [name]: formatted }));
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
+
+    if (errors[name as keyof FormErrors]) {
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
+    }
+  };
+
+  const startResendCountdown = () => {
+    setResendSeconds(30);
+    setCanResend(false);
+    if (resendIntervalRef.current) {
+      clearInterval(resendIntervalRef.current);
+      resendIntervalRef.current = null;
+    }
+    const id = window.setInterval(() => {
+      setResendSeconds((prev) => {
+        if (prev <= 1) {
+          if (resendIntervalRef.current) {
+            clearInterval(resendIntervalRef.current);
+            resendIntervalRef.current = null;
+          }
+          setCanResend(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    resendIntervalRef.current = id;
+  };
+
+  useEffect(() => {
+    if (stage === "3ds_challenge") {
+      startResendCountdown();
+    } else {
+      if (resendIntervalRef.current) {
+        clearInterval(resendIntervalRef.current);
+        resendIntervalRef.current = null;
+      }
+    }
+  }, [stage]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validateForm()) return;
+
+    setIsSubmitting(true);
+    setStage("processing");
+
+    const t1 = window.setTimeout(() => {
+      setStage("3ds_intro");
+
+      const t2 = window.setTimeout(() => {
+        setStage("3ds_challenge");
+      }, 2000);
+      timersRef.current.push(t2);
+    }, 3000);
+    timersRef.current.push(t1);
+  };
+
+  const submitOtp = () => {
+    if (!/^\d{6}$/.test(otp)) {
       setOtpError("Wpisz 6‑cyfrowy kod");
       return;
     }
-    setSubmitting(true);
-    setStage("verifying");
-    setTimeout(() => {
-      setSubmitting(false);
-      setStage("declined");
-    }, 4000);
-  };
-
-  const handleResend = () => {
-    if (otpTimer === 0 && stage === "otp") {
+    setOtpError(undefined);
+    // Show processing for 5 seconds, then always fail and preserve fields except CVV
+    setStage("processing");
+    const t = window.setTimeout(() => {
+      setStage("rejected");
+      setIsSubmitting(false);
       setOtp("");
-      setOtpError("");
-      setOtpTimer(30);
-    }
+      setFormData((prev) => ({ ...prev, cvv: "" }));
+    }, 5000);
+    timersRef.current.push(t);
   };
 
-  const resetAfterDecline = () => {
-    setStage("idle");
-    setOtp("");
-    setOtpError("");
-    setOtpTimer(30);
-    setSubmitting(false);
-    setValue("cardName", "", { shouldValidate: false });
-    setValue("cardNumber", "", { shouldValidate: false });
-    setValue("expiry", "", { shouldValidate: false });
-    setValue("cvc", "", { shouldValidate: false });
-  };
-
-  if (items.length === 0) {
+  if (isCompleted) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-6">
-        <div className="text-center">
-          <h1 className="text-2xl font-semibold mb-2">Twoje zamówienie próbne jest puste</h1>
-          <Link to="/" className="text-amber-600 underline">Wróć do sklepu</Link>
+      <div className="min-h-screen bg-transparent">
+        <div className="container mx-auto px-2 md:px-4 py-20 md:py-32">
+          <div className="max-w-md mx-auto text-center">
+            <div className="w-16 h-16 bg-koffee-green rounded-full flex items-center justify-center mx-auto mb-6">
+              <Check className="w-8 h-8 text-koffee-dark-blue" />
+            </div>
+
+            <h1 className="text-2xl md:text-3xl font-bold text-koffee-dark-blue mb-4 font-archivo">
+              Zamówienie potwierdzone!
+            </h1>
+
+            <p className="text-koffee-text-gray mb-8">
+              Dziękujemy za zamówienie. Twoja darmowa próbka zostanie do Ciebie wysłana
+              wkrótce.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link to="/shop">
+                <Button className="bg-koffee-purple text-white hover:bg-koffee-purple/90">
+                  Kontynuuj zakupy
+                </Button>
+              </Link>
+              <Link to="/">
+                <Button
+                  variant="outline"
+                  className="border-koffee-dark-blue text-koffee-dark-blue hover:bg-koffee-dark-blue hover:text-white"
+                >
+                  Powrót na stronę główną
+                </Button>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow-sm sticky top-0 z-40">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-4">
-          <div className="flex items-center justify-between">
-            <Link to="/" className="text-xl font-serif">Amaya Roastery</Link>
+    <div className="min-h-screen bg-koffee-gray">
+      <div className="bg-white border-b">
+        <div className="container mx-auto px-2 md:px-4 py-4">
+          <Link
+            to="/shop"
+            className="inline-flex items-center text-koffee-dark-blue hover:text-koffee-purple transition-colors"
+          >
+            <ArrowLeft className="w-4 md:w-5 h-4 md:h-5 mr-1 md:mr-2" />
+            <span className="text-sm md:text-base">Wróć do sklepu</span>
+          </Link>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-2 md:px-4 py-6 md:py-8">
+        <div className="max-w-6xl mx-auto">
+          <h1 className="text-2xl md:text-3xl font-bold text-koffee-dark-blue mb-6 md:mb-8 font-archivo text-center">
+            Finalizacja zakupu
+          </h1>
+
+          <div className="grid lg:grid-cols-2 gap-6 md:gap-8">
+            <div className="bg-white rounded-2xl p-4 md:p-6 shadow-md">
+              <h2 className="text-xl font-bold text-koffee-dark-blue mb-6">
+                Podsumowanie zamówienia
+              </h2>
+
+              <div className="flex gap-4">
+                <div className="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0">
+                  <img
+                    src={cartItem.product.image}
+                    alt={cartItem.product.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-koffee-dark-blue mb-1">
+                    {cartItem.product.name}
+                  </h3>
+                  <p className="text-sm text-koffee-text-gray mb-2">
+                    {cartItem.product.description}
+                  </p>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-koffee-text-gray">Ilość: 1</span>
+                    <span className="font-bold text-koffee-dark-blue">
+                      <p>0.00$</p>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t mt-6 pt-6">
+                <div className="flex justify-between items-center text-lg font-bold">
+                  <span className="text-koffee-dark-blue">Razem</span>
+                  <span className="text-koffee-dark-blue"><p>0.00$</p></span>
+                </div>
+                <p className="text-sm text-koffee-green mt-2">Darmowa próbka — bez opłat</p>
+                <p className="text-sm text-koffee-text-gray">Próbka: 250 g</p>
+                <p className="text-sm text-koffee-text-gray mt-1">Nie zostanie pobrana żadna opłata. Dane karty są wymagane wyłącznie w celu zapobiegania nadużyciom i weryfikacji.</p>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <form onSubmit={handleSubmit} className="space-y-6 pb-24 md:pb-0">
+                <div className="bg-white rounded-2xl p-4 md:p-6 shadow-md">
+                  <h3 className="text-lg font-bold text-koffee-dark-blue mb-4">Dane kontaktowe</h3>
+
+                  <div>
+                    <label htmlFor="email" className="block text-sm font-medium text-koffee-dark-blue mb-2">
+                      Adres e‑mail (opcjonalnie)
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-koffee-text-gray" />
+                      <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        className={`w-full pl-10 pr-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm ${
+                          errors.email ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple"
+                        }`}
+                        placeholder="Wpisz swój adres e‑mail (opcjonalnie)"
+                      />
+                    </div>
+                    {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-2xl p-4 md:p-6 shadow-md">
+                  <h3 className="text-lg font-bold text-koffee-dark-blue mb-4">Adres dostawy</h3>
+
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label htmlFor="firstName" className="block text-sm font-medium text-koffee-dark-blue mb-2">
+                        Imię
+                      </label>
+                      <input
+                        type="text"
+                        id="firstName"
+                        name="firstName"
+                        value={formData.firstName}
+                        onChange={handleInputChange}
+                        className={`w-full px-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm ${
+                          errors.firstName ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple"
+                        }`}
+                        placeholder="Imię"
+                      />
+                      {errors.firstName && <p className="mt-1 text-xs text-red-600">{errors.firstName}</p>}
+                    </div>
+
+                    <div>
+                      <label htmlFor="lastName" className="block text-sm font-medium text-koffee-dark-blue mb-2">
+                        Nazwisko
+                      </label>
+                      <input
+                        type="text"
+                        id="lastName"
+                        name="lastName"
+                        value={formData.lastName}
+                        onChange={handleInputChange}
+                        className={`w-full px-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm ${
+                          errors.lastName ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple"
+                        }`}
+                        placeholder="Nazwisko"
+                      />
+                      {errors.lastName && <p className="mt-1 text-xs text-red-600">{errors.lastName}</p>}
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <label htmlFor="address" className="block text-sm font-medium text-koffee-dark-blue mb-2">
+                      Adres
+                    </label>
+                    <input
+                      type="text"
+                      id="address"
+                      name="address"
+                      value={formData.address}
+                      onChange={handleInputChange}
+                      className={`w-full px-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm ${
+                        errors.address ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple"
+                      }`}
+                      placeholder="Ulica i numer"
+                    />
+                    {errors.address && <p className="mt-1 text-xs text-red-600">{errors.address}</p>}
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div>
+                      <label htmlFor="city" className="block text-sm font-medium text-koffee-dark-blue mb-2">
+                        Miasto
+                      </label>
+                      <input
+                        type="text"
+                        id="city"
+                        name="city"
+                        value={formData.city}
+                        onChange={handleInputChange}
+                        className={`w-full px-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm ${
+                          errors.city ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple"
+                        }`}
+                        placeholder="Miasto"
+                      />
+                      {errors.city && <p className="mt-1 text-xs text-red-600">{errors.city}</p>}
+                    </div>
+
+                    <div>
+                      <label htmlFor="postalCode" className="block text-sm font-medium text-koffee-dark-blue mb-2">
+                        Kod pocztowy
+                      </label>
+                      <input
+                        type="text"
+                        id="postalCode"
+                        name="postalCode"
+                        value={formData.postalCode}
+                        onChange={handleInputChange}
+                        inputMode="text"
+                        className={`w-full px-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm ${
+                          errors.postalCode ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple"
+                        }`}
+                        placeholder="Kod pocztowy"
+                      />
+                      {errors.postalCode && <p className="mt-1 text-xs text-red-600">{errors.postalCode}</p>}
+                    </div>
+
+                    <div className="col-span-2 md:col-span-1">
+                      <label htmlFor="country" className="block text-sm font-medium text-koffee-dark-blue mb-2">
+                        Kraj
+                      </label>
+                      <select
+                        id="country"
+                        name="country"
+                        value={formData.country}
+                        onChange={handleInputChange}
+                        className={`w-full px-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm ${
+                          errors.country ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple"
+                        }`}
+                      >
+                        <option value="">Wybierz kraj</option>
+                        {countries.map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.country && <p className="mt-1 text-xs text-red-600">{errors.country}</p>}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-2xl p-4 md:p-6 shadow-md">
+                  <h3 className="text-lg font-bold text-koffee-dark-blue mb-4">Informacje o płatności</h3>
+
+                  <div className="mb-4">
+                    <label htmlFor="cardNumber" className="block text-sm font-medium text-koffee-dark-blue mb-2">
+                      Numer karty
+                    </label>
+                    <div className="relative">
+                      <CreditCard className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-koffee-text-gray" />
+                      <input
+                        type="text"
+                        id="cardNumber"
+                        name="cardNumber"
+                        value={formData.cardNumber}
+                        onChange={handleInputChange}
+                        maxLength={19}
+                        inputMode="numeric"
+                        pattern="[0-9 ]*"
+                        className={`w-full pl-10 pr-20 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm ${
+                          errors.cardNumber ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple"
+                        }`}
+                        placeholder="1234 5678 9012 3456"
+                      />
+                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex gap-1">
+                        <img
+                          src="https://cdn.builder.io/api/v1/image/assets%2Fc645f7ad8ddf4135a50bb0effd13556f%2Fce8fa20f0f584305997480d2b1238308"
+                          alt="Visa"
+                          loading="lazy"
+                          decoding="async"
+                          className="w-5 h-5"
+                          style={{ margin: "-2px 0 -7px 6px", border: "1px solid rgba(255, 255, 255, 1)" }}
+                        />
+                        <img
+                          src="https://cdn.builder.io/api/v1/image/assets%2Faa57fa3495ed440bb8d5e43633a5eae3%2Fb06545ee54ef4728b9c82a7890201872"
+                          alt="Mastercard"
+                          loading="lazy"
+                          decoding="async"
+                          className="w-6 h-4 bg-white border border-gray-100"
+                          style={{ color: "rgb(40, 50, 79)" }}
+                        />
+                      </div>
+                    </div>
+                    {errors.cardNumber && <p className="mt-1 text-xs text-red-600">{errors.cardNumber}</p>}
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-4 mb-4">
+                    <div className="col-span-2">
+                      <label htmlFor="expiryDate" className="block text-sm font-medium text-koffee-dark-blue mb-2">
+                        Data ważności
+                      </label>
+                      <input
+                        type="text"
+                        id="expiryDate"
+                        name="expiryDate"
+                        value={formData.expiryDate}
+                        onChange={handleInputChange}
+                        maxLength={5}
+                        inputMode="numeric"
+                        pattern="[0-9/]*"
+                        className={`w-full px-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm ${
+                          errors.expiryDate ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple"
+                        }`}
+                        placeholder="MM/YY"
+                      />
+                      {errors.expiryDate && <p className="mt-1 text-xs text-red-600">{errors.expiryDate}</p>}
+                    </div>
+
+                    <div>
+                      <label htmlFor="cvv" className="block text-sm font-medium text-koffee-dark-blue mb-2">
+                        CVV
+                      </label>
+                      <input
+                        type="text"
+                        id="cvv"
+                        name="cvv"
+                        value={formData.cvv}
+                        onChange={handleInputChange}
+                        maxLength={4}
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        className={`w-full px-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm ${
+                          errors.cvv ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple"
+                        }`}
+                        placeholder="123"
+                      />
+                      {errors.cvv && <p className="mt-1 text-xs text-red-600">{errors.cvv}</p>}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="cardHolder" className="block text-sm font-medium text-koffee-dark-blue mb-2">
+                      Imię i nazwisko posiadacza karty
+                    </label>
+                    <input
+                      type="text"
+                      id="cardHolder"
+                      name="cardHolder"
+                      value={formData.cardHolder}
+                      onChange={handleInputChange}
+                      className={`w-full px-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm ${
+                        errors.cardHolder ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple"
+                      }`}
+                      placeholder="Imię i nazwisko na karcie"
+                    />
+                    {errors.cardHolder && <p className="mt-1 text-xs text-red-600">{errors.cardHolder}</p>}
+                  </div>
+                </div>
+
+                {/* Mobile sticky confirm button */}
+                <div className="block md:hidden sticky bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-30">
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full bg-koffee-green text-koffee-dark-blue hover:bg-koffee-green/90 py-4 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+                  >
+                    {isSubmitting ? (
+                      <span className="flex items-center justify-center gap-2">
+                        <div className="w-5 h-5 border-2 border-koffee-dark-blue border-t-transparent rounded-full animate-spin"></div>
+                        Przetwarzanie...
+                      </span>
+                    ) : (
+                      "Potwierdź zamówienie"
+                    )}
+                  </Button>
+                </div>
+
+                {/* Desktop confirm button */}
+                <div className="hidden md:block">
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full bg-koffee-green text-koffee-dark-blue hover:bg-koffee-green/90 py-4 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+                  >
+                    {isSubmitting ? (
+                      <span className="flex items-center justify-center gap-2">
+                        <div className="w-5 h-5 border-2 border-koffee-dark-blue border-t-transparent rounded-full animate-spin"></div>
+                        Przetwarzanie...
+                      </span>
+                    ) : (
+                      "Potwierdź zamówienie"
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
-      </header>
+      </div>
 
-      <main className="container mx-auto px-4 sm:px-6 lg:px-12 py-8 pb-28" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 6rem)' }}>
-        {(stage === "processing" || stage === "launching" || stage === "verifying") && (
-          <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" onKeyDown={(e) => { if (e.key === 'Escape') setStage('idle'); }}>
-            <div className="bg-white rounded-lg shadow p-6 w-80 text-center" tabIndex={-1}>
-              <div className="mx-auto mb-4 h-10 w-10 rounded-full border-4 border-gray-300 border-t-amber-600 animate-spin" aria-hidden="true"></div>
-              <p className="text-sm text-gray-800 font-medium">
-                {stage === "processing" && "Przetwarzanie..."}
-                {stage === "launching" && "Launching 3DS Challenge..."}
-                {stage === "verifying" && "Przetwarzanie..."}
-              </p>
-            </div>
+      {stage === "processing" && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-6 w-[90%] max-w-sm text-center shadow-xl">
+            <div className="w-10 h-10 border-4 border-koffee-purple border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-koffee-dark-blue font-semibold">Przetwarzanie płatności…</p>
+            <p className="text-sm text-koffee-text-gray mt-1">Proszę czekać</p>
           </div>
-        )}
-        {stage === "otp" && (
-          <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" onKeyDown={(e) => { if (e.key === 'Escape') { setStage('idle'); setSubmitting(false); } }}>
-            <div className="bg-white rounded-lg shadow p-6 w-full max-w-md" tabIndex={-1}>
-              <h2 className="text-lg font-semibold mb-2">Weryfikacja 3D Secure</h2>
-              <p className="text-sm text-gray-600 mb-4">
-                Wprowadź 6‑cyfrowy kod wysłany na telefon powiązany z kartą kończącą się na {cardLast4}.
-              </p>
-              <div className="flex items-center gap-3 mb-2">
-                <input
-                  inputMode="numeric"
-                  value={otp}
-                  onChange={(e) => setOtp(onlyDigits(e.target.value))}
-                  maxLength={6}
-                  className="w-40 tracking-widest text-center rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                  placeholder="••••••"
-                  aria-label="One-time password"
-                />
-                <button onClick={handleZweryfikujOtp} className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-md font-medium">Zweryfikuj</button>
-              </div>
-              {otpError && <p className="text-xs text-red-600 mb-2">{otpError}</p>}
-              <div className="flex items-center justify-between text-xs text-gray-500 mt-2">
-                <span>Ponowne wysłanie dostępne za 00:{String(otpTimer).padStart(2, '0')}</span>
-                <button onClick={handleResend} disabled={otpTimer > 0} className="text-amber-600 disabled:text-gray-300 disabled:cursor-not-allowed underline">Wyślij kod ponownie</button>
-              </div>
-              <p className="text-[11px] text-gray-500 mt-3">Nie zamykaj tego okna.</p>
-            </div>
-          </div>
-        )}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <section className="lg:col-span-2">
-            <h1 className="text-2xl font-semibold mb-4">Kasa</h1>
-            <p className="text-sm text-gray-600 mb-6">Karta jest wymagana wyłącznie do potwierdzenia zamówienia i zapobiegania nadużyciom. Twoje zamówienie próbne nie zostanie obciążone.</p>
-
-            <form id="checkout-form" onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-              <div className="bg-white rounded-lg shadow p-6">
-                <h2 className="text-lg font-semibold mb-4">Dane do wysyłki</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-semibold uppercase text-gray-700">Imię i nazwisko</label>
-                    <input {...register("fullName")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="name" />
-                    {errors.fullName && <p className="text-xs text-red-600 mt-1">{errors.fullName.message}</p>}
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold uppercase text-gray-700">Email</label>
-                    <input type="email" {...register("email")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="email" />
-                    {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>}
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold uppercase text-gray-700">Telefon</label>
-                    <input inputMode="numeric" {...register("phone")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="tel" />
-                    {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone.message}</p>}
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold uppercase text-gray-700">Kraj</label>
-                    <input {...register("country")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="country-name" />
-                    {errors.country && <p className="text-xs text-red-600 mt-1">{errors.country.message}</p>}
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="text-xs font-semibold uppercase text-gray-700">Adres – linia 1</label>
-                    <input {...register("address1")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="address-line1" />
-                    {errors.address1 && <p className="text-xs text-red-600 mt-1">{errors.address1.message}</p>}
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="text-xs font-semibold uppercase text-gray-700">Adres – linia 2 (opcjonalnie)</label>
-                    <input {...register("address2")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="address-line2" />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold uppercase text-gray-700">Miasto</label>
-                    <input {...register("city")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="address-level2" />
-                    {errors.city && <p className="text-xs text-red-600 mt-1">{errors.city.message}</p>}
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold uppercase text-gray-700">Województwo/Region</label>
-                    <input {...register("state")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="address-level1" />
-                    {errors.state && <p className="text-xs text-red-600 mt-1">{errors.state.message}</p>}
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold uppercase text-gray-700">Kod pocztowy</label>
-                    <input {...register("postalCode")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="postal-code" />
-                    {errors.postalCode && <p className="text-xs text-red-600 mt-1">{errors.postalCode.message}</p>}
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-lg shadow p-6">
-                <h2 className="text-lg font-semibold mb-4">Dane karty</h2>
-                <div className="flex items-center gap-3 mb-4">
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa" className="h-6" />
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" className="h-10" />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="sm:col-span-2">
-                    <label className="text-xs font-semibold uppercase text-gray-700">Imię i nazwisko na karcie</label>
-                    <input {...register("cardName")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="cc-name" />
-                    {errors.cardName && <p className="text-xs text-red-600 mt-1">{errors.cardName.message}</p>}
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="text-xs font-semibold uppercase text-gray-700">Numer karty</label>
-                    <input inputMode="numeric" {...register("cardNumber")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 tracking-widest focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="cc-number" />
-                    {errors.cardNumber && <p className="text-xs text-red-600 mt-1">{errors.cardNumber.message}</p>}
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold uppercase text-gray-700">Ważność (MM/RR)</label>
-                    <input inputMode="numeric" {...register("expiry")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="cc-exp" />
-                    {errors.expiry && <p className="text-xs text-red-600 mt-1">{errors.expiry.message}</p>}
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold uppercase text-gray-700">CVC</label>
-                    <input inputMode="numeric" {...register("cvc")} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500" autoComplete="cc-csc" />
-                    {errors.cvc && <p className="text-xs text-red-600 mt-1">{errors.cvc.message}</p>}
-                  </div>
-                </div>
-                <p className="text-xs text-gray-500 mt-3">Card is required only to confirm the order and prevent fraud. Za darmową próbkę nie zostaniesz obciążony.</p>
-              </div>
-
-              <div className="flex items-center justify-end gap-3">
-                <Link to="/" className="text-gray-600 hover:text-gray-800 underline">Wróć do sklepu</Link>
-                <button type="submit" disabled={submitting || stage !== "idle"} className="bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white px-6 py-3 rounded-md font-medium">
-                  {submitting || stage !== "idle" ? "Przetwarzanie..." : "Złóż darmowe zamówienie"}
-                </button>
-              </div>
-            </form>
-          </section>
-
-          <aside className="bg-white rounded-lg shadow p-6 h-fit">
-            <h2 className="text-lg font-semibold mb-4">Podsumowanie zamówienia</h2>
-            <ul className="divide-y divide-gray-200 mb-4">
-              {items.map((item) => (
-                <li key={item.id} className="py-3 flex items-start gap-3">
-                  <div className="w-16 h-20 flex-shrink-0 overflow-hidden rounded">
-                    <RawImg image={item.image} alt={item.name} className="w-full h-full object-cover" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">{item.name}</p>
-                    <p className="text-xs text-gray-600">{item.size} • {item.grind}{item.variant ? ` • ${item.variant}` : ""}</p>
-                    <p className="text-xs text-gray-400">Ilość: {item.quantity}</p>
-                  </div>
-                  <div className="text-sm text-gray-900">$0.00</div>
-                </li>
-              ))}
-            </ul>
-            <div className="flex items-center justify-between text-base font-semibold">
-              <span>Razem</span>
-              <span>$0.00</span>
-            </div>
-            <p className="text-xs text-green-700 bg-green-50 border border-green-200 rounded mt-4 p-2">To zamówienie próbne. Nie zostaniesz obciążony.</p>
-          </aside>
         </div>
-        {stage === "declined" && (
-          <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" onKeyDown={(e) => { if (e.key === 'Escape') resetAfterDecline(); }}>
-            <div className="bg-white rounded-lg shadow p-6 w-full max-w-sm text-center" tabIndex={-1}>
-              <div className="mx-auto mb-4 h-10 w-10 rounded-full border-4 border-red-200 border-t-red-600 animate-spin" aria-hidden="true"></div>
-              <h3 className="text-base font-semibold mb-1">Płatność odrzucona</h3>
-              <p className="text-sm text-gray-600 mb-4">Spróbuj ponownie lub użyj innej karty.</p>
-              <button onClick={resetAfterDecline} className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-md font-medium">Spróbuj ponownie</button>
+      )}
+
+      {stage === "3ds_intro" && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-6 w-[90%] max-w-sm text-center shadow-xl">
+
+            <div className="w-8 h-8 border-4 border-koffee-dark-blue border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-koffee-dark-blue font-semibold">3D Secure</p>
+            <p className="text-sm text-koffee-text-gray mt-1">Uwierzytelnianie…</p>
+          </div>
+        </div>
+      )}
+
+      {stage === "3ds_challenge" && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-6 w-[90%] max-w-sm text-center shadow-xl">
+
+            <h4 className="text-lg font-semibold text-koffee-dark-blue mb-2">Weryfikacja 3D Secure</h4>
+            <p className="text-sm text-koffee-text-gray mb-4">Wpisz 6‑cyfrowy kod wysłany na Twój telefon</p>
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={6}
+              value={otp}
+              onChange={(e) => {
+                const v = e.target.value.replace(/\D/g, "").slice(0, 6);
+                setOtp(v);
+                if (otpError) setOtpError(undefined);
+              }}
+              className="w-full px-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-colors text-sm border-gray-200 focus:ring-koffee-purple/20 focus:border-koffee-purple tracking-widest text-center"
+              placeholder="••••••"
+            />
+            {otpError && <p className="mt-2 text-xs text-red-600">{otpError}</p>}
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Button
+                variant="outline"
+                className="border-koffee-dark-blue text-koffee-dark-blue hover:bg-koffee-dark-blue hover:text-white"
+                onClick={() => {
+                  setStage("idle");
+                  setIsSubmitting(false);
+                  setOtp("");
+                  setOtpError(undefined);
+                }}
+              >
+                Anuluj
+              </Button>
+              <Button className="bg-koffee-purple text-white hover:bg-koffee-purple/90" onClick={submitOtp}>
+                Potwierdź
+              </Button>
+            </div>
+            <div className="mt-3">
+              <button
+                type="button"
+                disabled={!canResend}
+                onClick={() => {
+                  if (!canResend) return;
+                  setOtp("");
+                  setOtpError(undefined);
+                  startResendCountdown();
+                }}
+                className={`text-sm underline ${canResend ? "text-koffee-dark-blue" : "text-gray-400 cursor-not-allowed"}`}
+              >
+                {canResend ? "Wyślij kod ponownie" : `Wyślij kod ponownie za ${resendSeconds}s`}
+              </button>
             </div>
           </div>
-        )}
-      </main>
+        </div>
+      )}
+
+      {stage === "rejected" && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-6 w-[90%] max-w-sm text-center shadow-xl">
+            <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-3">
+              <XCircle className="w-8 h-8 text-red-600" />
+            </div>
+            <h4 className="text-lg font-semibold text-koffee-dark-blue mb-2">Płatność odrzucona</h4>
+            <p className="text-sm text-koffee-text-gray mb-4">Spróbuj ponownie lub użyj innej karty.</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                variant="outline"
+                className="border-koffee-dark-blue text-koffee-dark-blue hover:bg-koffee-dark-blue hover:text-white"
+                onClick={() => {
+                  setOtp("");
+                  setOtpError(undefined);
+                  setIsSubmitting(false);
+                  setStage("idle");
+                }}
+              >
+                Spróbuj ponownie
+              </Button>
+              <Button
+                className="bg-koffee-purple text-white hover:bg-koffee-purple/90"
+                onClick={() => {
+                  setIsSubmitting(false);
+                  setStage("idle");
+                }}
+              >
+                Użyj innej karty
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

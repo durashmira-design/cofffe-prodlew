@@ -1,13 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Inter:wght@400;600;700;900&display=swap');
+@import './animations.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   /**
-   * Tailwind CSS theme
-   * tailwind.config.ts expects the following color variables to be expressed as HSL values.
-   * A different format will require also updating the theme in tailwind.config.ts.
-  */
+   * Koffee Lane color scheme and design tokens
+   */
   :root {
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
@@ -39,20 +40,24 @@
 
     --radius: 0.5rem;
 
+    /* Koffee Lane Brand Colors */
+    --koffee-purple: 269 100% 56%; /* #7322FF */
+    --koffee-magenta: 301 100% 74%; /* #FE7BFF */
+    --koffee-green: 133 86% 76%; /* #93F3AA */
+    --koffee-orange: 17 100% 60%; /* #FF5722 approximately */
+    --koffee-blue: 234 51% 53%; /* #5938DE */
+    --koffee-dark-blue: 238 60% 19%; /* #1D1A40 */
+    --koffee-gray: 228 39% 94%; /* #EAEDF6 */
+    --koffee-text-gray: 226 22% 64%; /* #70758C */
+    --koffee-brown: 27 26% 40%; /* #80604A */
+
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
     --sidebar-primary: 240 5.9% 10%;
-
     --sidebar-primary-foreground: 0 0% 98%;
-
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
@@ -102,5 +107,57 @@
 
   body {
     @apply bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    background-image:
+      radial-gradient(1200px 600px at 20% -10%, hsl(var(--koffee-green)/0.25), transparent 60%),
+      radial-gradient(1000px 500px at 80% 0%, hsl(var(--koffee-purple)/0.20), transparent 60%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--koffee-gray)/0.6) 100%);
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+    background-size: cover;
+    background-color: hsl(var(--background));
   }
+
+  .font-archivo {
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  }
+}
+
+@layer utilities {
+  .cv-auto { content-visibility: auto; contain-intrinsic-size: 600px; }
+  @keyframes scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes scroll-reverse {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  .animate-scroll {
+    animation: scroll 20s linear infinite;
+  }
+
+  .animate-scroll-reverse {
+    animation: scroll-reverse 15s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-scroll, .animate-scroll-reverse { animation-duration: 1ms; animation-iteration-count: 1; }
+    .animate-spin { animation: none !important; }
+  }
+
+  /* Brand gradient backgrounds for blocks */
+  .bg-grad-green { background-image: linear-gradient(135deg, hsl(var(--koffee-green)/0.95) 0%, hsl(var(--koffee-green)/0.85) 60%, hsl(var(--koffee-blue)/0.35) 100%); }
+  .bg-grad-purple { background-image: linear-gradient(135deg, hsl(var(--koffee-purple)/0.95) 0%, hsl(var(--koffee-blue)/0.85) 100%); }
+  .bg-grad-gray { background-image: linear-gradient(135deg, hsl(var(--koffee-gray)) 0%, hsl(var(--background)) 100%); }
 }

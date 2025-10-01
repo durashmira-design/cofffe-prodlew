@@ -13,6 +13,10 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        'archivo': ['Archivo', 'sans-serif'],
+        'inter': ['Inter', 'sans-serif'],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -56,6 +60,17 @@ export default {
           "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
+        },
+        koffee: {
+          purple: "hsl(var(--koffee-purple))",
+          magenta: "hsl(var(--koffee-magenta))",
+          green: "hsl(var(--koffee-green))",
+          orange: "hsl(var(--koffee-orange))",
+          blue: "hsl(var(--koffee-blue))",
+          'dark-blue': "hsl(var(--koffee-dark-blue))",
+          gray: "hsl(var(--koffee-gray))",
+          'text-gray': "hsl(var(--koffee-text-gray))",
+          brown: "hsl(var(--koffee-brown))",
         },
       },
       borderRadius: {
