@@ -1,2046 +1,909 @@
-import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { useCart } from "../context/CartContext";
-import Cart from "../components/Cart";
-
-const RawImg = ({ image, alt, loading, css, ...props }) => {
-  return (
-    <img 
-      src={image} 
-      alt={alt} 
-      loading={loading} 
-      style={css} 
-      {...props} 
-    />
-  );
-};
-
-// Responsive hook with resize + orientation support
-const getScreenSize = () => {
-  const width = typeof window !== 'undefined' ? window.innerWidth : 1200;
-  if (width < 640) return 'mobile';
-  if (width < 1024) return 'tablet';
-  return 'desktop';
-};
-
-const useResponsive = () => {
-  const [screenSize, setScreenSize] = useState(() => getScreenSize());
-
-  useEffect(() => {
-    let raf = 0;
-    const onResize = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => setScreenSize(getScreenSize()));
-    };
-
-    window.addEventListener('resize', onResize);
-    window.addEventListener('orientationchange', onResize);
-    onResize();
-
-    return () => {
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('orientationchange', onResize);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  return screenSize;
-};
-
-// Пр��стой контейнер БЕЗ анимаций
-const SimpleSection = ({ children, className = "" }) => {
-  return (
-    <div
-      style={{
-        width: '100%',
-        overflowWrap: 'break-word',
-        wordWrap: 'break-word',
-        hyphens: 'auto',
-        boxSizing: 'border-box',
-      }}
-      className={className}
-    >
-      {children}
-    </div>
-  );
-};
-
-// Animated count-up number component
-function CountUpNumber({ to, duration = 1400 }: { to: number; duration?: number }) {
-  const [val, setVal] = useState(0);
-
-  useEffect(() => {
-    let raf = 0;
-    const start = performance.now();
-    const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = easeOutCubic(progress);
-      const next = Math.round(eased * to);
-      setVal(next);
-      if (progress < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [to, duration]);
-
-  return <span>{new Intl.NumberFormat().format(val)}</span>;
-}
-
-const SHARED_INGREDIENTS = ["Melatonin", "Chamomile", "Valerian root", "Magnesium"];
-
-// Product card data
-const productData = [
-  {
-    id: 1,
-    name: "Premium natural sleep formula",
-    flavor: "Mixed Berry",
-    shortDesc: "with delicious Mixed Berry flavor",
-    image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea607/67a52ef7cf6e8d6ddd6ef354_mixed-berry-bliss-gummie-x-webflow-template.png",
-    ingredients: SHARED_INGREDIENTS,
-    usage: "Take 1-2 gummies 30 minutes before bedtime. Do not exceed 2 gummies per day.",
-    benefits: "Promotes deep, restful sleep without morning grogginess"
-  },
-  {
-    id: 2,
-    name: "Premium natural sleep formula",
-    flavor: "Lavender Vanilla",
-    shortDesc: "with calming Lavender Vanilla flavor",
-    image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea607/67a52f02dc1a45cbe45e34c8_lavender-vanilla-dream-gummie-x-webflow-template.png",
-    ingredients: SHARED_INGREDIENTS,
-    usage: "Chew 1 gummy 45 minutes before sleep. Best taken on an empty stomach.",
-    benefits: "Reduces stress and anxiety while promoting natural sleep cycles"
-  },
-  {
-    id: 3,
-    name: "Premium natural sleep formula",
-    flavor: "Apple Cinnamon",
-    shortDesc: "with warming Apple Cinnamon flavor",
-    image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea607/67a52f0d41799ddac77d2503_apple-cinnamon-comfort-gummie-x-webflow-template.png",
-    ingredients: SHARED_INGREDIENTS,
-    usage: "Take 1-3 gummies 20 minutes before bedtime with water.",
-    benefits: "Gentle sleep support with natural fruit flavors"
-  },
-  {
-    id: 4,
-    name: "Premium natural sleep formula",
-    flavor: "Peach Mango",
-    shortDesc: "with tropical Peach Mango flavor",
-    image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea607/67a52f17351dd7dbbddb3c9a_peach-mango-serenity-gummie-x-webflow-template.png",
-    ingredients: SHARED_INGREDIENTS,
-    usage: "Consume 1-2 gummies 30-60 minutes before desired sleep time.",
-    benefits: "Fast-acting formula for quick sleep onset"
-  }
-];
-
-const ProductCard = ({ product, index }) => {
-  const [isFlipped, setIsFlipped] = useState(false);
-  const screenSize = useResponsive();
-
-  const isMobile = screenSize === 'mobile';
-
-  const handleClick = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsFlipped(!isFlipped);
-  };
-
-  return (
-    <div
-      style={{
-        perspective: "1000px",
-        height: "100%",
-        minHeight: isMobile ? "320px" : "380px",
-        width: "100%",
-        maxWidth: "100%",
-        overflow: "hidden",
-        boxSizing: "border-box",
-      }}
-    >
-      <div
-        onClick={handleClick}
-        style={{
-          position: "relative",
-          width: "100%",
-          height: "100%",
-          minHeight: isMobile ? "320px" : "380px",
-          transformStyle: "preserve-3d",
-          transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
-          transition: "none",
-          cursor: "pointer",
-        }}
-      >
-        {/* Front Side */}
-        <div
-          style={{
-            position: "absolute",
-            width: "100%",
-            height: "100%",
-            backfaceVisibility: "hidden",
-            backgroundColor: "rgb(247, 246, 255)",
-            borderRadius: isMobile ? "20px" : "30px",
-            padding: isMobile ? "16px" : "24px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
-            transform: "rotateY(0deg)",
-            boxSizing: "border-box",
-            overflow: "hidden",
-          }}
-        >
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-            <div style={{ textAlign: "center", marginBottom: isMobile ? "12px" : "16px" }}>
-              <RawImg
-                alt={product.name}
-                image={product.image}
-                css={{
-                  maxWidth: isMobile ? "50%" : "55%",
-                  height: "auto",
-                  margin: "0 auto",
-                  display: "block",
-                }}
-              />
-            </div>
-            <h3
-              style={{
-                fontSize: isMobile ? "16px" : "20px",
-                fontWeight: "800",
-                color: "rgb(16, 10, 62)",
-                marginBottom: "8px",
-                textAlign: "center",
-                lineHeight: "1.2",
-                overflowWrap: "break-word",
-                wordWrap: "break-word",
-                hyphens: "auto",
-              }}
-            >
-              {product.name}
-            </h3>
-            <p
-              style={{
-                fontSize: isMobile ? "12px" : "13px",
-                color: "rgb(107, 114, 128)",
-                fontWeight: "600",
-                textAlign: "center",
-                lineHeight: "1.4",
-                overflowWrap: "break-word",
-                wordWrap: "break-word",
-                hyphens: "auto",
-                margin: "0",
-              }}
-            >
-              {product.shortDesc}
-            </p>
-          </div>
-          <div style={{ textAlign: "center", marginTop: "12px", flexShrink: 0 }}>
-            <div
-              style={{
-                backgroundColor: "rgb(129, 134, 255)",
-                color: "white",
-                padding: isMobile ? "6px 12px" : "8px 16px",
-                borderRadius: "16px",
-                fontSize: isMobile ? "10px" : "12px",
-                fontWeight: "600",
-                display: "inline-block",
-                lineHeight: "1.2",
-              }}
-            >
-              Tap to see details
-            </div>
-          </div>
-        </div>
-
-        {/* Back Side */}
-        <div
-          style={{
-            position: "absolute",
-            width: "100%",
-            height: "100%",
-            backfaceVisibility: "hidden",
-            backgroundColor: "rgb(16, 10, 62)",
-            borderRadius: isMobile ? "20px" : "30px",
-            padding: isMobile ? "12px" : "20px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-            transform: "rotateY(180deg)",
-            color: "white",
-            boxSizing: "border-box",
-            overflow: "auto",
-          }}
-        >
-          <div style={{ flex: 1, overflow: "auto" }}>
-            <h3
-              style={{
-                fontSize: isMobile ? "14px" : "16px",
-                fontWeight: "800",
-                marginBottom: "8px",
-                textAlign: "center",
-                color: "white",
-                lineHeight: "1.2",
-                overflowWrap: "break-word",
-                wordWrap: "break-word",
-                hyphens: "auto",
-              }}
-            >
-              {product.name}
-            </h3>
-            
-            <div style={{ marginBottom: "8px", overflow: "hidden" }}>
-              <h4
-                style={{
-                  fontSize: isMobile ? "11px" : "12px",
-                  fontWeight: "700",
-                  marginBottom: "4px",
-                  color: "rgb(129, 134, 255)",
-                  lineHeight: "1.2",
-                }}
-              >
-                Ingredients:
-              </h4>
-              <ul style={{ 
-                fontSize: isMobile ? "9px" : "10px",
-                lineHeight: "1.3", 
-                paddingLeft: "12px",
-                margin: "0",
-                overflowWrap: "break-word",
-                wordWrap: "break-word"
-              }}>
-                {product.ingredients.slice(0, isMobile ? 3 : 5).map((ingredient, i) => (
-                  <li key={i} style={{ marginBottom: "1px", overflowWrap: "break-word" }}>{ingredient}</li>
-                ))}
-                {product.ingredients.length > (isMobile ? 3 : 5) && (
-                  <li style={{ fontSize: isMobile ? "8px" : "9px", opacity: 0.8 }}>+ more...</li>
-                )}
-              </ul>
-            </div>
-
-            <div style={{ marginBottom: "8px", overflow: "hidden" }}>
-              <h4
-                style={{
-                  fontSize: isMobile ? "11px" : "12px",
-                  fontWeight: "700",
-                  marginBottom: "4px",
-                  color: "rgb(129, 134, 255)",
-                  lineHeight: "1.2",
-                }}
-              >
-                How to Use:
-              </h4>
-              <p style={{ 
-                fontSize: isMobile ? "9px" : "10px",
-                lineHeight: "1.3",
-                margin: "0",
-                overflowWrap: "break-word",
-                wordWrap: "break-word",
-                hyphens: "auto"
-              }}>
-                {product.usage}
-              </p>
-            </div>
-
-            <div style={{ overflow: "hidden" }}>
-              <h4
-                style={{
-                  fontSize: isMobile ? "11px" : "12px",
-                  fontWeight: "700",
-                  marginBottom: "4px",
-                  color: "rgb(129, 134, 255)",
-                  lineHeight: "1.2",
-                }}
-              >
-                Benefits:
-              </h4>
-              <p style={{ 
-                fontSize: isMobile ? "9px" : "10px",
-                lineHeight: "1.3",
-                margin: "0",
-                overflowWrap: "break-word",
-                wordWrap: "break-word",
-                hyphens: "auto"
-              }}>
-                {product.benefits}
-              </p>
-            </div>
-          </div>
-          
-          <div style={{ textAlign: "center", marginTop: "8px", flexShrink: 0 }}>
-            <div
-              style={{
-                backgroundColor: "rgb(129, 134, 255)",
-                color: "white",
-                padding: "4px 8px",
-                borderRadius: "12px",
-                fontSize: isMobile ? "8px" : "9px",
-                fontWeight: "600",
-                display: "inline-block",
-                lineHeight: "1.2",
-              }}
-            >
-              Tap to go back
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
+import { Link } from "react-router-dom";
+import { RawImg } from "@components";
 
 export default function Index() {
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const screenSize = useResponsive();
-  const navigate = useNavigate();
-  const { cartItem } = useCart();
-  const productsSectionRef = useRef(null);
-
-  const scrollToProducts = () => {
-    if (productsSectionRef.current) {
-      productsSectionRef.current.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-    }
-  };
-
-  const getCartItemCount = () => {
-    return cartItem ? 1 : 0;
-  };
-
-  const isMobile = screenSize === 'mobile';
-  const isTablet = screenSize === 'tablet';
-
   return (
-    <div
-      style={{
-        color: "rgb(2, 8, 23)",
-        backgroundColor: "rgb(255, 255, 255)",
-        font: '400 14px/1.5 ui-sans-serif, system-ui, sans-serif',
-        width: "100%",
-        maxWidth: "100vw",
-        overflowX: "hidden",
-        boxSizing: "border-box",
-      }}
-    >
-      <section
-        style={{
-          backgroundColor: "rgb(255, 255, 255)",
-          padding: isMobile ? "10px" : isTablet ? "15px" : "20px",
-          boxSizing: "border-box",
-        }}
+    <div className="min-h-screen bg-white font-sans text-gray-900">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-600 text-white px-4 py-2 rounded"
       >
-        <div
-          style={{
-            backgroundColor: "rgb(236, 234, 254)",
-            borderRadius: isMobile ? "20px" : "40px",
-            maxWidth: "100%",
-            overflowX: "hidden",
-            overflowY: "hidden",
-            position: "relative",
-            zIndex: "1",
-            margin: "0 auto",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "rgb(16, 10, 62)",
-              color: "rgb(255, 255, 255)",
-              overflowX: "hidden",
-              overflowY: "hidden",
-              position: "relative",
-              width: "100%",
-              fontWeight: 400,
-            }}
-          >
-            <div
-              style={{
-                alignItems: "center",
-                display: "flex",
-                gap: "14px",
-                justifyContent: "center",
-                textAlign: "center",
-                padding: "12px 0",
-                flexWrap: "wrap",
-                boxSizing: "border-box",
-                fontWeight: 400,
-              }}
-            />
+        Przejdź do treści
+      </a>
+
+      <header className="bg-white shadow-md sticky top-0 z-50">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-2 sm:py-3 lg:py-4">
+          <nav className="flex flex-wrap items-center justify-center lg:justify-between">
+            <div className="order-1 mb-4 lg:mb-0">
+              <a href="/" className="block">
+                <RawImg
+                  image="https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2021/01/Amaya-logo.png"
+                  alt="Amaya Roastery"
+                  className="h-12 sm:h-16 lg:h-20 w-auto"
+                />
+              </a>
+            </div>
+
+            <div className="order-2 w-full lg:w-auto">
+              <ul className="flex flex-wrap justify-center lg:justify-end items-center space-x-4 sm:space-x-6 lg:space-x-8 text-xs sm:text-sm font-semibold uppercase tracking-wide">
+                <li>
+                  <a href="/" className="text-gray-800 hover:text-amber-600 transition-colors py-2 px-1">
+                    Strona główna
+                  </a>
+                </li>
+                <li>
+                  <a href="#content" className="text-gray-800 hover:text-amber-600 transition-colors py-2 px-1">
+                    Sklep
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      <section className="relative min-h-screen flex items-center overflow-hidden">
+        <div className="absolute inset-0 w-full h-full">
+          <video
+            src="https://cdn.builder.io/o/assets%2F86f4e443f35a4609b52c42bedac1a4c2%2Fa98b04738a8f47d5b29d75438481d8e8?alt=media&token=2d586d21-83e6-4b58-8a15-3dd9211d7199&apiKey=86f4e443f35a4609b52c42bedac1a4c2"
+            className="w-full h-full object-cover"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="none"
+            poster="/placeholder.svg"
+            aria-label="Film w tle przedstawiający kawę"
+          />
+        </div>
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="max-w-lg lg:max-w-2xl">
+            <div className="bg-white/90 backdrop-blur-sm rounded-lg shadow-xl p-6 sm:p-8 lg:p-12 mx-4 sm:mx-6 lg:mx-0">
+              <span className="inline-block text-xs sm:text-sm font-medium uppercase tracking-widest text-gray-600 mb-3 sm:mb-4">
+                Darmowa degustacja kawy
+              </span>
+
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-serif font-medium text-gray-900 mb-4 sm:mb-6 leading-tight">
+                Wypróbuj dowolną kawę <em className="italic">całkowicie za darmo</em>
+              </h1>
+
+              <p className="text-base sm:text-lg text-gray-600 mb-6 sm:mb-8 leading-relaxed">
+                Poznaj naszą linię kaw specialty bez żadnych kosztów. Wybierz dowolną kawę, dodaj do koszyka, złóż zamówienie i ciesz się darmową próbką dostarczoną prosto pod drzwi.
+              </p>
+
+              <a
+                href="#content"
+                className="inline-block bg-amber-600 hover:bg-amber-700 text-white font-medium uppercase tracking-wide text-sm px-6 sm:px-8 py-3 sm:py-4 border-2 border-amber-600 hover:border-amber-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+              >
+                Przeglądaj kawy
+              </a>
+            </div>
           </div>
-
-          {/* Header with logo and cart */}
-          <SimpleSection >
-            <div
-              role="banner"
-              style={{
-                position: "relative",
-                width: "100%",
-                zIndex: "1000",
-                padding: isMobile ? "12px 0" : "24px 0",
-                boxSizing: "border-box",
-              }}
-            >
-              <div
-                style={{
-                  maxWidth: "1272px",
-                  margin: "0 auto",
-                  padding: isMobile ? "0 12px" : "0 24px",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: "16px",
-                  boxSizing: "border-box",
-                }}
-              >
-                <div style={{ display:'flex', alignItems:'center', gap: '10px' }}>
-                  <div style={{ maxWidth: isMobile ? "100px" : "140px" }}>
-                    <div style={{ display: "inline-block", maxWidth: "100%" }}>
-                      <RawImg
-                        alt="Gummie Logo"
-                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a25cedc68e0ac9b777aa9e_header-logo-gummie-x-webflow-template.svg"
-                        css={{ display: "inline-block", maxWidth: "100%", verticalAlign: "middle" }}
-                      />
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => navigate('/products')}
-                    style={{ display: isMobile ? 'inline-flex' : 'none', background:'rgba(255,255,255,0.9)', border:'1px solid #E5E7EB', borderRadius:8, padding:'6px 10px', fontWeight:700, cursor:'pointer' }}
-                  >Menu</button>
-                </div>
-
-                {/* Nav */}
-                <nav style={{ display: isMobile ? 'none' : 'flex', gap: '20px', alignItems: 'center' }}>
-                  <button onClick={() => navigate('/products')} style={{ background:'none', border:'none', color:'#10103E', fontWeight:700, cursor:'pointer' }}>Assortment</button>
-                  <button onClick={() => navigate('/learn-more')} style={{ background:'none', border:'none', color:'#10103E', fontWeight:700, cursor:'pointer' }}>About</button>
-                  <button onClick={() => navigate('/faq')} style={{ background:'none', border:'none', color:'#10103E', fontWeight:700, cursor:'pointer' }}>FAQ</button>
-                </nav>
-
-                {/* Cart Icon */}
-                <button
-                  onClick={() => setIsCartOpen(true)}
-                  style={{
-                    position: "relative",
-                    background: "none",
-                    border: "none",
-                    fontSize: isMobile ? "20px" : "24px",
-                    cursor: "pointer",
-                    padding: "8px",
-                    borderRadius: "50%",
-                    backgroundColor: "rgba(255, 255, 255, 0.9)",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                  }}
-                >
-                  🛒
-                  {getCartItemCount() > 0 && (
-                    <span
-                      style={{
-                        position: "absolute",
-                        top: "2px",
-                        right: "2px",
-                        backgroundColor: "#8186FF",
-                        color: "white",
-                        borderRadius: "50%",
-                        width: isMobile ? "16px" : "18px",
-                        height: isMobile ? "16px" : "18px",
-                        fontSize: isMobile ? "10px" : "11px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontWeight: "600",
-                      }}
-                    >
-                      {getCartItemCount()}
-                    </span>
-                  )}
-                </button>
-              </div>
-            </div>
-          </SimpleSection>
-
-          {/* Hero Section */}
-          <SimpleSection >
-            <div style={{ 
-              marginTop: isMobile ? "24px" : "48px", 
-              boxSizing: "border-box",
-              position: "relative",
-              zIndex: "10",
-            }}>
-              <div
-                style={{
-                  maxWidth: "1272px",
-                  margin: "0 auto",
-                  padding: isMobile ? "0 12px" : "0 24px",
-                  boxSizing: "border-box",
-                }}
-              >
-                <div style={{ maxWidth: "760px", margin: "0 auto", boxSizing: "border-box" }}>
-                  <div style={{ textAlign: "center" }}>
-                    <h1
-                      style={{
-                        color: "rgb(16, 10, 62)",
-                        fontSize: isMobile ? "28px" : isTablet ? "40px" : "60px",
-                        letterSpacing: "-0.02em",
-                        lineHeight: "1.1",
-                        textAlign: "center",
-                        fontWeight: "bold",
-                        marginBottom: isMobile ? "12px" : "16px",
-                        overflowWrap: "break-word",
-                        wordWrap: "break-word",
-                        hyphens: "auto",
-                        position: "relative",
-                        zIndex: "10",
-                      }}
-                    >
-                      Try our product FREE with FREE shipping
-                    </h1>
-                    <div style={{ 
-                      marginTop: isMobile ? "12px" : "16px", 
-                      textAlign: "center",
-                      position: "relative",
-                      zIndex: "10",
-                    }}>
-                      <div style={{ maxWidth: "640px", textAlign: "center", margin: "0 auto", boxSizing: "border-box" }}>
-                        <p
-                          style={{
-                            textAlign: "center",
-                            fontSize: isMobile ? "14px" : isTablet ? "16px" : "18px",
-                            lineHeight: "1.6",
-                            fontWeight: "500",
-                            padding: isMobile ? "0 12px" : "0 20px",
-                            overflowWrap: "break-word",
-                            wordWrap: "break-word",
-                            hyphens: "auto",
-                            margin: "0",
-                            boxSizing: "border-box",
-                            position: "relative",
-                            zIndex: "10",
-                          }}
-                        >
-                          Experience premium sleep gummies crafted with natural ingredients and scientifically proven formulations. Each carefully designed formula helps you achieve deeper, more restful sleep.
-                        </p>
-                      </div>
-                    </div>
-                    <div style={{ 
-                      marginTop: isMobile ? "20px" : "24px", 
-                      textAlign: "center",
-                      position: "relative",
-                      zIndex: "10",
-                    }}>
-                      <div
-                        style={{
-                          alignItems: "center",
-                          display: "flex",
-                          gap: isMobile ? "12px" : "16px",
-                          justifyContent: "center",
-                          textAlign: "center",
-                          flexWrap: "wrap",
-                          position: "relative",
-                          zIndex: "10",
-                        }}
-                      >
-                        <button
-                          type="button"
-                          onClick={scrollToProducts}
-                          style={{
-                            alignItems: "center",
-                            backgroundColor: "rgb(129, 134, 255)",
-                            borderRadius: "300px",
-                            color: "rgb(255, 255, 255)",
-                            cursor: "pointer",
-                            display: "flex",
-                            gap: "8px",
-                            justifyContent: "center",
-                            lineHeight: "1.5",
-                            minHeight: isMobile ? "40px" : "48px",
-                            textAlign: "center",
-                            transitionDuration: "0.3s",
-                            transitionProperty: "transform",
-                            padding: isMobile ? "8px 20px" : "12px 40px",
-                            border: "1px solid rgb(129, 134, 255)",
-                            fontSize: isMobile ? "14px" : "16px",
-                            fontWeight: "600",
-                          }}
-                        >
-                          Try now
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => navigate('/learn-more')}
-                          style={{
-                            color: "rgb(16, 10, 62)",
-                            cursor: "pointer",
-                            display: "flex",
-                            gap: "8px",
-                            lineHeight: "1.5",
-                            textAlign: "center",
-                            transitionDuration: "0.3s",
-                            transitionProperty: "color",
-                            fontSize: isMobile ? "14px" : "16px",
-                            alignItems: "center",
-                            backgroundColor: "transparent",
-                            border: "none",
-                          }}
-                        >
-                          <div>Learn more</div>
-                          <div>→</div>
-                        </button>
-                      </div>
-                      <div style={{ marginTop: isMobile ? "8px" : "12px", textAlign: "center" }}>
-                        <div style={{ display: "inline-flex", gap: isMobile ? "10px" : "14px", alignItems: "baseline", color: "#10103E", fontSize: isMobile ? "14px" : isTablet ? "16px" : "18px" }}>
-                          <span>Limit:</span>
-                          <span style={{ fontWeight: 900, fontSize: isMobile ? "18px" : isTablet ? "22px" : "26px" }}>
-                            <CountUpNumber to={1000} duration={1400} />
-                          </span>
-                          <span style={{ opacity: 0.5 }}>•</span>
-                          <span>Remaining:</span>
-                          <span style={{ fontWeight: 900, fontSize: isMobile ? "18px" : isTablet ? "22px" : "26px" }}>
-                            <CountUpNumber to={278} duration={1400} />
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </SimpleSection>
-
-          {/* Hero Image */}
-          <SimpleSection >
-            <div
-              style={{
-                marginTop: isMobile ? "20px" : "40px",
-                overflowX: "hidden",
-                overflowY: "hidden",
-                position: "relative",
-                zIndex: "1",
-                textAlign: "center",
-                padding: isMobile ? "20px 10px" : "40px 20px",
-              }}
-            >
-              {/* Free Bottle Text */}
-              <h2
-                style={{
-                  color: "#8186FF",
-                  fontSize: isMobile ? "24px" : isTablet ? "36px" : "48px",
-                  fontWeight: "900",
-                  letterSpacing: "-0.02em",
-                  lineHeight: "1.2",
-                  textAlign: "center",
-                  marginBottom: isMobile ? "20px" : "30px",
-                  textShadow: "0 2px 4px rgba(0,0,0,0.1)",
-                }}
-              >
-Get 1 FREE bottle of your choice!
-              </h2>
-
-              {/* Product Bottles Row */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: isMobile ? "10px" : "20px",
-                  flexWrap: "wrap",
-                  marginTop: isMobile ? "20px" : "30px",
-                }}
-              >
-                {productData.map((product, index) => (
-                  <div
-                    key={product.id}
-                    style={{
-                      flex: isMobile ? "0 0 calc(50% - 5px)" : "0 0 auto",
-                      maxWidth: isMobile ? "120px" : "180px",
-                      textAlign: "center",
-                    }}
-                  >
-                    <RawImg
-                      alt={product.name}
-                      image={product.image}
-                      css={{
-                        width: "100%",
-                        height: "auto",
-                        maxWidth: isMobile ? "120px" : "180px",
-                        filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.15))",
-                        transition: "transform 0.3s ease",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.target.style.transform = "scale(1.05)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.target.style.transform = "scale(1)";
-                      }}
-                    />
-                    <p
-                      style={{
-                        marginTop: isMobile ? "8px" : "12px",
-                        fontSize: isMobile ? "10px" : "12px",
-                        fontWeight: "600",
-                        color: "#666",
-                        lineHeight: "1.3",
-                      }}
-                    >
-                      {product.flavor}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </SimpleSection>
         </div>
       </section>
 
-      {/* Features Section */}
-      <SimpleSection>
-        <section
-          style={{
-            backgroundColor: "rgb(255, 255, 255)",
-            padding: isMobile ? "60px 0" : "120px 0",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            style={{
-              maxWidth: "1272px",
-              margin: "0 auto",
-              padding: isMobile ? "0 12px" : "0 24px",
-              boxSizing: "border-box",
-            }}
-          >
-            <div
-              style={{
-                display: "grid",
-                gap: isMobile ? "24px" : "48px",
-                gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
-                gridTemplateRows: "auto",
-                alignItems: "center",
-                width: "100%",
-                overflow: "hidden",
-                boxSizing: "border-box",
-              }}
-            >
-              <div style={{ 
-                alignSelf: "center", 
-                maxWidth: "460px",
-                width: "100%",
-                overflow: "hidden",
-                padding: isMobile ? "0 8px" : "0 16px",
-                boxSizing: "border-box",
-              }}>
-                <RawImg
-                  loading="eager"
-                  alt="Melatonin Icon"
-                  image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3a48e21d4edc53677a4e7_melatonin-icon-gummie-x-webflow-template.svg"
-                  style={{ display: "inline-block", maxWidth: isMobile ? "40px" : "60px", verticalAlign: "middle" }}
-                />
-                <div style={{ marginTop: isMobile ? "12px" : "24px" }}>
-                  <h2
-                    style={{
-                      color: "rgb(16, 10, 62)",
-                      fontSize: isMobile ? "24px" : isTablet ? "36px" : "48px",
-                      letterSpacing: "-0.03em",
-                      lineHeight: "1.25",
-                      overflowWrap: "break-word",
-                      wordWrap: "break-word",
-                      hyphens: "auto",
-                    }}
-                  >
-                    Harnessing nature for restful nights
-                  </h2>
-                </div>
-                <div style={{ marginTop: isMobile ? "8px" : "12px" }}>
-                  <p style={{ 
-                    fontSize: isMobile ? "14px" : "16px", 
-                    lineHeight: "1.6",
-                    overflowWrap: "break-word",
-                    wordWrap: "break-word",
-                    hyphens: "auto",
-                    margin: "0",
-                  }}>
-                    Lorem ipsum dolor sit amet consectetur fusce ut viverra leo
-                    felis urna libero risus viverra ullamcorper ut id venenatis
-                    orci tincidunt semper.
-                  </p>
-                </div>
-                <div style={{ marginTop: isMobile ? "16px" : "24px" }}>
-                  <div
-                    style={{
-                      alignItems: "center",
-                      display: "flex",
-                      gap: isMobile ? "12px" : "16px",
-                      justifyContent: "flex-start",
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={scrollToProducts}
-                      style={{
-                        alignItems: "center",
-                        backgroundColor: "rgb(129, 134, 255)",
-                        borderRadius: "300px",
-                        color: "rgb(255, 255, 255)",
-                        cursor: "pointer",
-                        display: "flex",
-                        gap: "8px",
-                        justifyContent: "center",
-                        lineHeight: "1.5",
-                        minHeight: isMobile ? "40px" : "48px",
-                        textAlign: "center",
-                        transitionDuration: "0.3s",
-                        transitionProperty: "transform",
-                        padding: isMobile ? "8px 20px" : "12px 40px",
-                        border: "1px solid rgb(129, 134, 255)",
-                        fontSize: isMobile ? "14px" : "16px",
-                        fontWeight: "600",
-                      }}
-                    >
-                      Try now
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate('/learn-more')}
-                      style={{
-                        color: "rgb(16, 10, 62)",
-                        cursor: "pointer",
-                        display: "flex",
-                        gap: "8px",
-                        lineHeight: "1.5",
-                        transitionDuration: "0.3s",
-                        transitionProperty: "color",
-                        fontSize: isMobile ? "14px" : "16px",
-                        alignItems: "center",
-                        backgroundColor: "transparent",
-                        border: "none",
-                      }}
-                    >
-                      <div>Learn more</div>
-                      <div>→</div>
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div style={{ 
-                alignSelf: "stretch", 
-                justifySelf: "end", 
-                maxWidth: "560px", 
-                width: "100%",
-                overflow: "hidden",
-                minHeight: "200px",
-                boxSizing: "border-box",
-              }}>
-                <RawImg
-                  loading="eager"
-                  alt="Nature Image"
-                  image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3a5a9a958597831034e12_harnessing-nature-for-restful-nights-gummie-x-webflow-template-p-1080.jpg"
-                  style={{
-                    borderRadius: isMobile ? "20px" : "40px",
-                    display: "inline-block",
-                    height: "100%",
-                    maxWidth: "100%",
-                    objectFit: "cover",
-                    verticalAlign: "middle",
-                    width: "100%",
-                  }}
-                />
-              </div>
+      <section className="py-8 sm:py-12 bg-amber-600 text-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12 text-center">
+          <div className="max-w-4xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-medium mb-4">
+              Rozpocznij darmową degustację kawy już dziś
+            </h2>
+            <p className="text-lg sm:text-xl mb-6 text-amber-100">
+              Bez płatności • Bez abonamentu • Darmowa wysyłka • Możesz zrezygnować w każdej chwili
+            </p>
+            <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-6">
+              <a
+                href="#content"
+                className="bg-white text-amber-600 hover:bg-gray-100 font-bold uppercase tracking-wide text-sm px-8 py-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-amber-600"
+              >
+                Wybierz darmową kawę
+              </a>
+              <span className="text-amber-100 text-sm">
+                Wybierz dowolną kawę poniżej, aby rozpocząć degustację
+              </span>
             </div>
           </div>
-        </section>
-      </SimpleSection>
+        </div>
+      </section>
 
-      {/* Ingredients Section */}
-      <SimpleSection>
-        <section
-          style={{
-            backgroundColor: "rgb(255, 255, 255)",
-            marginTop: "-5px",
-            padding: isMobile ? "0 12px" : "0 24px",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "rgb(255, 248, 240)",
-              borderRadius: isMobile ? "20px" : "40px",
-              maxWidth: "100%",
-              overflowX: "hidden",
-              overflowY: "hidden",
-              position: "relative",
-              margin: isMobile ? "-45px auto 0" : "-90px auto 0",
-              padding: isMobile ? "70px 0" : "140px 0",
-              boxSizing: "border-box",
-            }}
-          >
-            <div
-              style={{
-                maxWidth: "1272px",
-                margin: "0 auto",
-                padding: isMobile ? "0 12px" : "0 24px",
-                boxSizing: "border-box",
-              }}
-            >
-              <div style={{ maxWidth: "640px", margin: "0 auto", boxSizing: "border-box" }}>
-                <div style={{ position: "relative", zIndex: "1" }}>
-                  <div style={{ textAlign: "center" }}>
-                    <h2
-                      style={{
-                        color: "rgb(16, 10, 62)",
-                        fontSize: isMobile ? "24px" : isTablet ? "36px" : "48px",
-                        letterSpacing: "-0.03em",
-                        lineHeight: "1.25",
-                        textAlign: "center",
-                        overflowWrap: "break-word",
-                        wordWrap: "break-word",
-                        hyphens: "auto",
-                      }}
-                    >
-                      Meet the ingredients behind your dreams
-                    </h2>
-                    <div style={{ marginTop: isMobile ? "8px" : "12px", textAlign: "center" }}>
-                      <p style={{ 
-                        textAlign: "center", 
-                        fontSize: isMobile ? "14px" : "16px", 
-                        lineHeight: "1.6",
-                        overflowWrap: "break-word",
-                        wordWrap: "break-word",
-                        hyphens: "auto",
-                        margin: "0",
-                      }}>
-                        Lorem ipsum dolor sit amet consectetur fusce ut viverra
-                        leo felis urna libero risus viverra ullamcorper ut id
-                        venenatis orci tincidunt semper.
-                      </p>
-                    </div>
-                  </div>
-                </div>
+      <section className="py-12 sm:py-16 lg:py-20 bg-amber-50">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12 text-center">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-medium text-gray-900 mb-8">
+            Jak działa nasza darmowa degustacja kawy
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-amber-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-4">
+                1
               </div>
-              <div
-                style={{
-                  display: "grid",
-                  gap: isMobile ? "20px" : "32px",
-                  gridTemplateColumns: isMobile ? "1fr 1fr" : isTablet ? "repeat(2, 1fr)" : "repeat(4, 1fr)",
-                  gridTemplateRows: "auto",
-                  justifyContent: "center",
-                  position: "relative",
-                  width: "100%",
-                  maxWidth: "100%",
-                  zIndex: "1",
-                  margin: "16px 0 40px",
-                  overflow: "hidden",
-                  boxSizing: "border-box",
-                }}
-              >
-                {[
-                  { name: "Melatonin", image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3a48e21d4edc53677a4e7_melatonin-icon-gummie-x-webflow-template.svg" },
-                  { name: "Valerian root", image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3aa996292c4acf1ca37db_valerian-gummie-x-webflow-template.svg" },
-                  { name: "Chamomile", image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3aa99c3bf956b5ab676dc_chamomile-gummie-x-webflow-template.svg" },
-                  { name: "Magnesium", image: "https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3aa999e6459eb21a1e219_magnesium-gummie-x-webflow-template.svg" }
-                ].map((ingredient, index) => (
-                  <SimpleSection key={index} >
-                    <div
-                      style={{
-                        alignItems: "center",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "center",
-                        textAlign: "center",
-                        boxSizing: "border-box",
-                      }}
-                    >
-                      <RawImg
-                        loading="eager"
-                        alt={`${ingredient.name} Icon`}
-                        image={ingredient.image}
-                        style={{
-                          maxWidth: isMobile ? "40px" : "60px",
-                          textAlign: "center",
-                          verticalAlign: "middle",
-                        }}
-                      />
-                      <div style={{ marginTop: isMobile ? "8px" : "16px", textAlign: "center" }}>
-                        <h3
-                          style={{
-                            color: "rgb(16, 10, 62)",
-                            fontSize: isMobile ? "16px" : isTablet ? "20px" : "24px",
-                            letterSpacing: "-0.03em",
-                            lineHeight: "1.25",
-                            textAlign: "center",
-                            overflowWrap: "break-word",
-                            wordWrap: "break-word",
-                            hyphens: "auto",
-                          }}
-                        >
-                          {ingredient.name}
-                        </h3>
-                      </div>
-                      <div style={{ marginTop: "4px", textAlign: "center" }}>
-                        <p style={{ 
-                          textAlign: "center", 
-                          fontSize: isMobile ? "11px" : "13px", 
-                          lineHeight: "1.4",
-                          overflowWrap: "break-word",
-                          wordWrap: "break-word",
-                          hyphens: "auto",
-                          margin: "0",
-                        }}>
-                          Eu viverra malesuada pulvinar potenti maecenas lobortis in
-                          in ultrices aliquet urna lectus.
-                        </p>
-                      </div>
-                    </div>
-                  </SimpleSection>
-                ))}
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Wybierz kawę</h3>
+              <p className="text-gray-600">Zdecyduj się na dowolną kawę z naszej kolekcji premium</p>
+            </div>
+
+            <div className="text-center">
+              <div className="w-16 h-16 bg-amber-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-4">
+                2
               </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Dokończ zamówienie</h3>
+              <p className="text-gray-600">Dodaj do koszyka i przejdź do kasy – wysyłka jest w 100% darmowa</p>
+            </div>
+
+            <div className="text-center">
+              <div className="w-16 h-16 bg-amber-600 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-4">
+                3
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Delektuj się kawą</h3>
+              <p className="text-gray-600">Odbierz darmową próbkę i odkryj mieszankę idealną dla siebie</p>
             </div>
           </div>
-        </section>
-      </SimpleSection>
 
-      {/* How to Get Free Products Section */}
-      <SimpleSection >
-        <section
-          ref={productsSectionRef}
-          style={{
-            paddingBottom: isMobile ? "40px" : "80px",
-            paddingTop: isMobile ? "40px" : "80px",
-            backgroundColor: "rgb(255, 255, 255)",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            style={{
-              marginLeft: "auto",
-              marginRight: "auto",
-              maxWidth: "1272px",
-              paddingLeft: isMobile ? "12px" : "24px",
-              paddingRight: isMobile ? "12px" : "24px",
-              boxSizing: "border-box",
-            }}
-          >
-            <div style={{ textAlign: "center", marginBottom: isMobile ? "30px" : "60px" }}>
-              <h2
-                style={{
-                  color: "rgb(16, 10, 62)",
-                  fontSize: isMobile ? "24px" : isTablet ? "36px" : "48px",
-                  fontWeight: "800",
-                  letterSpacing: "-0.03em",
-                  lineHeight: "1.25",
-                  marginBottom: isMobile ? "12px" : "16px",
-                  overflowWrap: "break-word",
-                  wordWrap: "break-word",
-                  hyphens: "auto",
-                }}
-              >
-                How to Get Your FREE Sleep Supplements
+          <div className="mt-12 p-6 bg-white rounded-lg shadow-md max-w-2xl mx-auto">
+            <p className="text-lg font-medium text-gray-900 mb-2">Oferta limitowana</p>
+            <p className="text-gray-600">
+              Jedna darmowa próbka kawy na klienta. Bez subskrypcji, bez ukrytych kosztów. Tylko najwyższej jakości kawa, abyś mógł poznać nasz smak z pierwszej ręki.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 sm:py-16 lg:py-20" id="content">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12 text-center">
+          <span className="inline-block text-xs sm:text-sm font-medium uppercase tracking-widest text-amber-600 mb-3 sm:mb-4">
+            Kolekcja degustacyjna
+          </span>
+
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-medium text-gray-900 mb-4 sm:mb-6">
+            Wybierz swoją darmową kawę
+          </h2>
+
+          <div className="w-0.5 h-8 sm:h-10 bg-amber-600 mx-auto mb-6 sm:mb-8"></div>
+
+          <p className="text-base sm:text-lg text-gray-600 mb-2 max-w-2xl mx-auto">
+            Wybierz dowolną kawę, dodaj ją do koszyka i odbierz darmową próbkę. Zero zobowiązań – tylko najwyższej jakości kawa dostarczona za darmo.
+          </p>
+          <p className="text-sm text-gray-500 mb-8 sm:mb-12 max-w-2xl mx-auto">Limit: 1 produkt na zamówienie.</p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            {[
+              {
+                name: "Kolumbia – ciemne palenie",
+                image:
+                  "https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2020/08/coffee-bag-01-600x839.jpg",
+                price: "$18.00 – $26.00",
+                link: "/products/colombia-dark-roast",
+              },
+              {
+                name: "Swiss Water – bezkofeinowa",
+                image:
+                  "https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2020/08/coffee-bag-02-600x839.jpg",
+                price: "$19.00 – $27.00",
+                link: "/products/swiss-water-decaf",
+              },
+              {
+                name: "Palenie francuskie",
+                image:
+                  "https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2020/08/coffee-bag-03-600x839.jpg",
+                price: "$17.00 – $25.00",
+                link: "/products/french-roast",
+              },
+              {
+                name: "Mieszanka śniadaniowa",
+                image:
+                  "https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2020/08/coffee-04-600x839.jpg",
+                price: "$16.00 – $24.00",
+                link: "/products/breakfast-blend",
+              },
+            ].map((product, index) => (
+              <Link key={index} to={product.link} className="group cursor-pointer block">
+                <div className="aspect-[3/4] mb-4 overflow-hidden rounded-lg">
+                  <RawImg
+                    image={product.image}
+                    alt={product.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <h3 className="text-lg sm:text-xl font-serif font-medium text-gray-900 mb-2 group-hover:text-amber-600 transition-colors">
+                  {product.name}
+                </h3>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 sm:py-16 lg:py-20 bg-amber-50">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <span className="inline-block text-xs sm:text-sm font-medium uppercase tracking-widest text-amber-600 mb-3 sm:mb-4">
+                Pochodzenie kawy
+              </span>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-medium text-gray-900 mb-6">
+                Od ziarna do filiżanki
               </h2>
-              <p
-                style={{
-                  fontSize: isMobile ? "14px" : isTablet ? "16px" : "18px",
-                  color: "rgb(107, 114, 128)",
-                  fontWeight: "600",
-                  maxWidth: "600px",
-                  margin: "0 auto",
-                  lineHeight: "1.6",
-                  overflowWrap: "break-word",
-                  wordWrap: "break-word",
-                  hyphens: "auto",
-                }}
-              >
-                Follow these simple steps to receive your free trial with no hidden costs or commitments.
-              </p>
+              <div className="w-0.5 h-8 sm:h-10 bg-amber-600 mx-auto mb-8"></div>
             </div>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: isMobile ? "1fr" : isTablet ? "repeat(2, 1fr)" : "repeat(4, 1fr)",
-                gap: isMobile ? "16px" : "32px",
-                marginBottom: isMobile ? "40px" : "80px",
-                width: "100%",
-                maxWidth: "100%",
-                overflow: "hidden",
-                boxSizing: "border-box",
-              }}
-            >
-              {[
-                {
-                  number: "1",
-                  title: "Choose Product",
-                  description: "Select your preferred sleep supplement from our premium collection"
-                },
-                {
-                  number: "2", 
-                  title: "Enter Address",
-                  description: "Provide your shipping address for free delivery to your doorstep"
-                },
-                {
-                  number: "3",
-                  title: "Connect Card", 
-                  description: "Add payment method for future orders only - no charge for trial"
-                },
-                {
-                  number: "✓",
-                  title: "Get For Free",
-                  description: "Receive your premium sleep supplements completely free of charge",
-                  isSuccess: true
-                }
-              ].map((step, index) => (
-                <SimpleSection key={index} >
-                  <div
-                    style={{
-                      textAlign: "center",
-                      padding: isMobile ? "16px 8px" : "24px 16px",
-                      borderRadius: isMobile ? "8px" : "12px",
-                      backgroundColor: "rgb(249, 250, 251)",
-                      border: "2px solid rgb(229, 231, 235)",
-                      width: "100%",
-                      maxWidth: "100%",
-                      boxSizing: "border-box",
-                      overflow: "hidden",
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: isMobile ? "40px" : "60px",
-                        height: isMobile ? "40px" : "60px",
-                        borderRadius: "50%",
-                        backgroundColor: step.isSuccess ? "rgb(34, 197, 94)" : "rgb(16, 10, 62)",
-                        color: "white",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: isMobile ? "14px" : "20px",
-                        fontWeight: "800",
-                        margin: `0 auto ${isMobile ? "12px" : "20px"}`,
-                      }}
-                    >
-                      {step.number}
-                    </div>
-                    <h3
-                      style={{
-                        fontSize: isMobile ? "14px" : "18px",
-                        fontWeight: "800",
-                        color: "rgb(16, 10, 62)",
-                        marginBottom: isMobile ? "8px" : "12px",
-                        overflowWrap: "break-word",
-                        wordWrap: "break-word",
-                        hyphens: "auto",
-                      }}
-                    >
-                      {step.title}
-                    </h3>
-                    <p
-                      style={{
-                        fontSize: isMobile ? "11px" : "13px",
-                        color: "rgb(107, 114, 128)",
-                        fontWeight: "600",
-                        lineHeight: "1.4",
-                        overflowWrap: "break-word",
-                        wordWrap: "break-word",
-                        hyphens: "auto",
-                        margin: "0",
-                      }}
-                    >
-                      {step.description}
-                    </p>
-                  </div>
-                </SimpleSection>
-              ))}
-            </div>
-
-            <SimpleSection >
-              <div style={{ textAlign: "center", marginBottom: isMobile ? "30px" : "60px" }}>
-                <h2
-                  style={{
-                    color: "rgb(16, 10, 62)",
-                    fontSize: isMobile ? "20px" : isTablet ? "32px" : "42px",
-                    fontWeight: "800",
-                    letterSpacing: "-0.03em",
-                    lineHeight: "1.25",
-                    marginBottom: isMobile ? "12px" : "16px",
-                    overflowWrap: "break-word",
-                    wordWrap: "break-word",
-                    hyphens: "auto",
-                  }}
-                >
-                  Choose Your Free Sleep Solution
-                </h2>
-                <p
-                  style={{
-                    fontSize: isMobile ? "14px" : isTablet ? "16px" : "18px",
-                    color: "rgb(107, 114, 128)",
-                    fontWeight: "600",
-                    maxWidth: "600px",
-                    margin: "0 auto",
-                    lineHeight: "1.6",
-                    overflowWrap: "break-word",
-                    wordWrap: "break-word",
-                    hyphens: "auto",
-                  }}
-                >
-                  All products are professionally formulated with premium natural ingredients for optimal sleep quality and relaxation.
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              <div>
+                <h3 className="text-2xl font-serif font-medium text-gray-900 mb-6">Uprawy w wysokich górach</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  Nasza podróż zaczyna się w mglistych górach Kolumbii, gdzie pokolenia rolników dopracowały sztukę uprawy wyjątkowych ziaren. Na wysokości 1200–2000 m n.p.m. chłodne powietrze i żyzne wulkaniczne gleby tworzą idealne warunki do rozwoju złożonych smaków i żywej kwasowości.
+                </p>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  Każda farma, z którą współpracujemy, ma własną historię. Poranne mgły osłaniają zbocza, pozwalając owocom dojrzewać wolniej i rozwijać unikalne nuty. Ręczne zbiory w szczycie dojrzałości gwarantują, że każde ziarno zachowuje charakter terroir.
+                </p>
+                <p className="text-gray-600 leading-relaxed">
+                  Współpracujemy bezpośrednio z plantatorami podzielającymi naszą pasję do jakości. Zapewniamy uczciwy handel i zrównoważone metody uprawy, chroniąc środowisko i źródła utrzymania rodzin na kolejne pokolenia.
                 </p>
               </div>
-
-              {/* Product Grid */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: isMobile ? "1fr" : "repeat(2, 1fr)",
-                  gap: isMobile ? "16px" : "24px",
-                  maxWidth: "800px",
-                  width: "100%",
-                  margin: "0 auto",
-                  padding: isMobile ? "0 8px" : "0 16px",
-                  boxSizing: "border-box",
-                  overflow: "hidden",
-                }}
-              >
-                {productData.map((product, index) => (
-                  <ProductCard key={product.id} product={product} index={index} />
-                ))}
+              <div className="relative">
+                <RawImg
+                  image="https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2020/12/coffeebean-coffee-cup-black.jpg"
+                  alt="Plantacja kawy w górskim krajobrazie"
+                  className="w-full h-96 object-cover rounded-lg shadow-lg"
+                />
+                <div className="absolute inset-0 rounded-lg bg-[url('https://cdn.builder.io/api/v1/image/assets%2Faac221e636ad4ba0abbd522f36129bb5%2F827d8b1f30354a58ba4923dc25f695a3?format=webp')] bg-no-repeat bg-center bg-cover lg:bg-none lg:bg-gradient-to-t lg:from-gray-900/20 lg:to-transparent"></div>
               </div>
-
-              {/* Get Free Button */}
-              <div style={{ textAlign: "center", marginTop: isMobile ? "40px" : "60px" }}>
-                <button
-                  type="button"
-                  onClick={() => navigate('/products')}
-                  style={{
-                    alignItems: "center",
-                    backgroundColor: "#8186FF",
-                    borderRadius: "50px",
-                    color: "white",
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    gap: "12px",
-                    justifyContent: "center",
-                    lineHeight: "1.5",
-                    minHeight: isMobile ? "50px" : "60px",
-                    textAlign: "center",
-                    transitionDuration: "0.3s",
-                    transitionProperty: "transform, box-shadow",
-                    padding: isMobile ? "15px 40px" : "20px 50px",
-                    border: "none",
-                    fontSize: isMobile ? "16px" : "20px",
-                    fontWeight: "800",
-                    boxShadow: "0 10px 30px rgba(129, 134, 255, 0.3)",
-                    textTransform: "uppercase",
-                    letterSpacing: "1px",
-                    margin: isMobile ? "1px 0 38px" : "0",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = "translateY(-3px)";
-                    e.currentTarget.style.boxShadow = "0 15px 40px rgba(129, 134, 255, 0.4)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = "translateY(0)";
-                    e.currentTarget.style.boxShadow = "0 10px 30px rgba(129, 134, 255, 0.3)";
-                  }}
-                >
-                  <p>Get Free Now</p>
-                </button>
-              </div>
-            </SimpleSection>
+            </div>
           </div>
-        </section>
-      </SimpleSection>
+        </div>
+      </section>
 
-      {/* CTA Section */}
-      <SimpleSection >
-        <section style={{ 
-          backgroundColor: "rgb(255, 255, 255)", 
-          padding: isMobile ? "0 12px" : "0 24px",
-          boxSizing: "border-box",
-        }}>
-          <div
-            style={{
-              display: "grid",
-              gap: isMobile ? "12px" : "24px",
-              gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
-              gridTemplateRows: "auto",
-              justifyItems: "stretch",
-              maxWidth: "100%",
-              width: "100%",
-              margin: isMobile ? "-47px auto 0" : "23px auto 0",
-              overflow: "hidden",
-              boxSizing: "border-box",
-            }}
-          >
-            <div
-              style={{
-                position: "relative",
-                borderRadius: isMobile ? "20px" : "40px",
-                overflow: "hidden",
-                minHeight: isMobile ? "580px" : isTablet ? "420px" : "300px",
-              }}
-            >
-              <RawImg
-                alt="CTA Image"
-                loading="eager"
-                image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a3b223b15f383b86e73db5_cta-v1-image-gummie-x-webflow-template.jpg"
-                css={{
-                  height: "100%",
-                  maxWidth: "100%",
-                  objectFit: "cover",
-                  verticalAlign: "middle",
-                  width: "100%",
-                  minHeight: isMobile ? "580px" : isTablet ? "420px" : "300px",
-                  display: "block",
+      <section className="py-12 sm:py-16 lg:py-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 h-[500px] sm:h-[600px] lg:h-[853px]">
+            <div className="relative overflow-hidden group">
+              <div
+                className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+                style={{
+                  backgroundImage:
+                    'url("https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2020/12/coffeebean-coffee-cup-black.jpg")',
                 }}
               />
+              <div className="absolute inset-0 bg-gray-900/20" />
+              <div className="relative h-full flex items-center justify-center p-6 sm:p-8 lg:p-12">
+                <div className="text-center text-white max-w-sm">
+                  <div className="text-xs sm:text-sm font-medium uppercase tracking-widest mb-2 sm:mb-4 opacity-90">
+                    Krok 1
+                  </div>
+                  <h4 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-medium mb-4 sm:mb-6">
+                    Wybierz kawę
+                  </h4>
+                  <p className="text-sm sm:text-base mb-6 sm:mb-8 opacity-90 leading-relaxed">
+                    Przejrzyj nasze kawy premium i wybierz mieszankę, którą chcesz spróbować za darmo.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative overflow-hidden group">
               <div
+                className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
                 style={{
-                  position: "absolute",
-                  inset: 0,
-                  display: "flex",
-                  alignItems: "flex-end",
-                  padding: "16px",
-                  background: "linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.6) 80%)",
-                  boxSizing: "border-box",
-                  marginBottom: isMobile ? "1px" : "0px",
-                  overflowY: "auto",
-                  WebkitOverflowScrolling: "touch",
+                  backgroundImage: 'url("https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2020/12/leaf.jpg")',
                 }}
-              >
-                <div style={{ color: "white", width: "100%", overflowWrap: "break-word", wordBreak: "break-word", hyphens: "auto" }}>
-                  <h3
-                    style={{
-                      fontSize: isMobile ? "20px" : isTablet ? "28px" : "36px",
-                      fontWeight: 900,
-                      lineHeight: "1.2",
-                      margin: 0,
-                      marginBottom: isMobile ? "8px" : "12px",
-                      textShadow: "0 2px 6px rgba(0,0,0,0.4)",
-                    }}
-                  >
-                    Premium Sleep Gummies – 40 Natural Gummies for Deep, Restorative Sleep
-                  </h3>
-                  <p
-                    style={{
-                      fontSize: isMobile ? "12px" : isTablet ? "14px" : "16px",
-                      fontWeight: 700,
-                      lineHeight: "1.5",
-                      margin: 0,
-                      marginBottom: isMobile ? "8px" : "10px",
-                      textShadow: "0 1px 4px rgba(0,0,0,0.5)",
-                      overflowWrap: "break-word",
-                      wordBreak: "break-word",
-                      hyphens: "auto",
-                    }}
-                  >
-                    Transform your nights with 40 delicious, plant-based sleep gummies designed to help you fall asleep faster, stay asleep longer, and wake up refreshed. Each gummy is powered by a science-backed blend of Melatonin, Chamomile, L-Theanine, and other natural botanicals — precisely dosed to support deep, natural sleep without next-day grogginess.
+              />
+              <div className="absolute inset-0 bg-gray-900/20" />
+              <div className="relative h-full flex items-center justify-center p-6 sm:p-8 lg:p-12">
+                <div className="text-center text-white max-w-sm">
+                  <div className="text-xs sm:text-sm font-medium uppercase tracking-widest mb-2 sm:mb-4 opacity-90">
+                    Krok 2
+                  </div>
+                  <h4 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-medium mb-4 sm:mb-6">
+                    Dodaj do koszyka
+                  </h4>
+                  <p className="text-sm sm:text-base mb-6 sm:mb-8 opacity-90 leading-relaxed">
+                    Po prostu dodaj wybraną kawę do koszyka. W ramach degustacji wysyłka i opakowanie są wliczone w cenę.
                   </p>
-                  <p
-                    style={{
-                      fontSize: isMobile ? "12px" : isTablet ? "14px" : "16px",
-                      fontWeight: 700,
-                      lineHeight: "1.5",
-                      margin: 0,
-                      marginBottom: isMobile ? "8px" : "10px",
-                      textShadow: "0 1px 4px rgba(0,0,0,0.5)",
-                      overflowWrap: "break-word",
-                      wordBreak: "break-word",
-                      hyphens: "auto",
-                    }}
-                  >
-                    Ideal for adults with busy minds, stressful routines, or occasional sleepless nights — including professionals, parents, and students.
+                </div>
+              </div>
+            </div>
+
+            <div className="relative overflow-hidden group">
+              <div
+                className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+                style={{
+                  backgroundImage:
+                    'url("https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2020/12/coffeebean-iced-coffee-1.jpg")',
+                }}
+              />
+              <div className="absolute inset-0 bg-gray-900/20" />
+              <div className="relative h-full flex items-center justify-center p-6 sm:p-8 lg:p-12">
+                <div className="text-center text-white max-w-sm">
+                  <div className="text-xs sm:text-sm font-medium uppercase tracking-widest mb-2 sm:mb-4 opacity-90">
+                    Krok 3
+                  </div>
+                  <h4 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-medium mb-4 sm:mb-6">
+                    Odbierz kawę
+                  </h4>
+                  <p className="text-sm sm:text-base mb-6 sm:mb-8 opacity-90 leading-relaxed">
+                    Złóż zamówienie i poczekaj na darmową próbkę. Doświadcz najwyższej jakości bez żadnych kosztów.
                   </p>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: "8px 12px",
-                      marginTop: isMobile ? "6px" : "8px",
-                      marginBottom: isMobile ? "8px" : "12px",
-                    }}
-                  >
-                    {["✓ Vegan","✓ Gluten-free","✓ Non-habit forming","✓ Clinically tested & made in FDA-certified facilities"].map((item, i) => (
-                      <span
-                        key={i}
-                        style={{
-                          fontSize: isMobile ? "11px" : "13px",
-                          fontWeight: 800,
-                          background: "rgba(255,255,255,0.15)",
-                          padding: "6px 10px",
-                          borderRadius: "9999px",
-                          backdropFilter: "blur(2px)",
-                          whiteSpace: "normal",
-                          wordBreak: "break-word",
-                        }}
-                      >
-                        {item}
-                      </span>
-                    ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 sm:py-16 lg:py-20 bg-gray-900 text-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <span className="inline-block text-xs sm:text-sm font-medium uppercase tracking-widest text-amber-400 mb-3 sm:mb-4">
+                Sztuka palenia kawy
+              </span>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-medium text-white mb-6">
+                Rzemiosło idealnego palenia
+              </h2>
+              <div className="w-0.5 h-8 sm:h-10 bg-amber-400 mx-auto mb-8"></div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="text-center">
+                <div className="w-20 h-20 bg-amber-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <svg className="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fillRule="evenodd"
+                      d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-serif font-medium mb-4">Profil jasnego palenia</h3>
+                <p className="text-gray-300 leading-relaxed">
+                  Jasne palenia zachowują naturalny charakter ziarna. Podkreślają nuty kwiatowe, owocową kwasowość i terroir każdej plantacji. Idealne dla osób ceniących czysty smak kawy.
+                </p>
+              </div>
+
+              <div className="text-center">
+                <div className="w-20 h-20 bg-amber-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <svg className="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-serif font-medium mb-4">Balans średniego palenia</h3>
+                <p className="text-gray-300 leading-relaxed">
+                  Złoty środek, w którym smak pochodzenia łączy się z rozwojem palenia. Średnie palenia oferują równowagę kwasowości, słodyczy i ciała, tworząc złożone profile smakowe.
+                </p>
+              </div>
+
+              <div className="text-center">
+                <div className="w-20 h-20 bg-amber-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <svg className="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-serif font-medium mb-4">Intensywność ciemnego palenia</h3>
+                <p className="text-gray-300 leading-relaxed">
+                  Wyraziste i pełne, ciemne palenia pokazują transformację ziarna podczas dłuższego procesu palenia. Charakteryzują się dymnymi nutami, mocnym ciałem i niższą kwasowością.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-12 p-8 bg-gray-800 rounded-lg">
+              <h3 className="text-2xl font-serif font-medium text-center mb-6">Nasza filozofia palenia</h3>
+              <p className="text-gray-300 text-center max-w-3xl mx-auto leading-relaxed">
+                Każde palenie to dialog między naszym mistrzem a ziarnem. Wsłuchujemy się w dźwięk pierwszego pęknięcia, obserwujemy zmiany koloru i polegamy na doświadczeniu, aby uchwycić moment, w którym kawa osiąga pełnię potencjału. Dzięki temu każda paczka zapewnia wyjątkowe doznania od pierwszego łyku.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 sm:py-16 lg:py-20 bg-gray-50">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12 text-center">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-medium text-gray-900 mb-4 sm:mb-6">
+            Dlaczego darmowe degustacje?
+          </h2>
+          <div className="w-0.5 h-8 sm:h-10 bg-amber-600 mx-auto mb-6 sm:mb-8"></div>
+          <p className="text-base sm:text-lg text-gray-600 mb-8 sm:mb-12 max-w-3xl mx-auto leading-relaxed">
+            Tak bardzo wierzymy w naszą kawę, że chcemy, abyś poznał ją bez ryzyka. Program degustacyjny pozwala znaleźć kawę dopasowaną do Twojego gustu, bez zobowiązań. Spróbuj zanim kupisz i odkryj swoją idealną filiżankę.
+          </p>
+        </div>
+      </section>
+
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <span className="inline-block text-xs sm:text-sm font-medium uppercase tracking-widest text-amber-600 mb-3 sm:mb-4">
+                Korzyści z kawy
+              </span>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-medium text-gray-900 mb-6">
+                Coś więcej niż energia
+              </h2>
+              <div className="w-0.5 h-8 sm:h-10 bg-amber-600 mx-auto mb-8"></div>
+              <p className="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                Kawa to dar natury, który pobudza nie tylko zmysły, ale całe samopoczucie. Każda filiżanka dostarcza symfonię korzyści wspierających ciało i umysł.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="text-center p-6 bg-gray-50 rounded-lg">
+                <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Jasność umysłu</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Kawa wspiera funkcje poznawcze, poprawiając koncentrację, czujność i zdolności mentalne. Naturalna kofeina pobudza neuroprzekaźniki odpowiedzialne za skupienie.
+                </p>
+              </div>
+
+              <div className="text-center p-6 bg-gray-50 rounded-lg">
+                <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Zdrowe serce</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Bogata w przeciwutleniacze kawa wspiera układ krążenia. Badania wskazują, że umiarkowane spożycie może zmniejszać stan zapalny i poprawiać krążenie.
+                </p>
+              </div>
+
+              <div className="text-center p-6 bg-gray-50 rounded-lg">
+                <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Lepszy nastrój</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Kawa naturalnie wspiera wydzielanie dopaminy i serotoniny, które odpowiadają za dobre samopoczucie, pomagając redukować stres.
+                </p>
+              </div>
+
+              <div className="text-center p-6 bg-gray-50 rounded-lg">
+                <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Wsparcie metabolizmu</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Kawa może zwiększać tempo metabolizmu i spalanie tłuszczu, wspierając energię przez cały dzień i poprawiając wydolność fizyczną.
+                </p>
+              </div>
+
+              <div className="text-center p-6 bg-gray-50 rounded-lg">
+                <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732L14.146 12.8l-1.179 4.456a1 1 0 01-1.934 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732L9.854 7.2l1.179-4.456A1 1 0 0112 2z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Bogactwo przeciwutleniaczy</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Ziarna kawy są pełne silnych przeciwutleniaczy, które chronią komórki przed uszkodzeniami i wspierają długowieczność.
+                </p>
+              </div>
+
+              <div className="text-center p-6 bg-gray-50 rounded-lg">
+                <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">Społeczna więź</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Kawa tworzy chwile bliskości i rozmowy. Niezależnie czy w gronie znajomych, czy w ciszy, buduje relacje i uważność.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-12 text-center">
+              <div className="bg-amber-50 p-8 rounded-lg max-w-4xl mx-auto">
+                <h3 className="text-2xl font-serif font-medium text-gray-900 mb-4">Idealny rytuał dnia</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Poranna kawa to coś więcej niż napój – to intencja, chwila zatrzymania przed początkiem dnia. Każda starannie przygotowana filiżanka daje smak, klarowność i energię. Wszyscy zasługują na wyjątkową kawę, dlatego proponujemy darmową degustację.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 sm:py-16 lg:py-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12 text-center">
+          <div className="w-0.5 h-8 sm:h-10 bg-amber-600 mx-auto mb-8 sm:mb-12"></div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="group block aspect-square overflow-hidden rounded-lg cursor-pointer">
+                <RawImg
+                  image={`https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/sb-instagram-feed-images/${
+                    i === 0
+                      ? "120195602_249178153140668_4124167805856436187_nfull.jpg"
+                      : i === 1
+                      ? "119886667_102416571596524_8435132330489653478_nfull.jpg"
+                      : "120132785_621075875245187_3739656102265052935_nfull.jpg"
+                  }`}
+                  alt="Post na Instagramie"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 sm:py-16 lg:py-20 bg-gray-800 text-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <span className="inline-block text-xs sm:text-sm font-medium uppercase tracking-widest text-amber-400 mb-3 sm:mb-4">
+                Doznania smakowe
+              </span>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-medium text-white mb-6">
+                Poznaj swoją podróż smaków
+              </h2>
+              <div className="w-0.5 h-8 sm:h-10 bg-amber-400 mx-auto mb-8"></div>
+              <p className="text-lg text-gray-300 max-w-3xl mx-auto leading-relaxed">
+                Każda kawa opowiada historię poprzez profil smakowy. Pozwól swoim kubkom smakowym odkryć różnorodność aromatów i odczuć, które czynią każdy łyk wyjątkowym.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+              <div>
+                <h3 className="text-2xl font-serif font-medium text-white mb-6">Zrozumieć smaki kawy</h3>
+                <p className="text-gray-300 mb-6 leading-relaxed">
+                  Smak kawy zależy od gleby, klimatu, wysokości upraw, metod obróbki i profilu palenia. Każdy z tych elementów wpływa na finalny aromat trafiający do filiżanki.
+                </p>
+                <p className="text-gray-300 mb-6 leading-relaxed">
+                  Profesjonalni degustatorzy korzystają z koła smaków, aby zidentyfikować nuty od owocowych po czekoladowe. Tworzą się one naturalnie w trakcie wzrostu i palenia, budując złożone warstwy smaku.
+                </p>
+                <p className="text-gray-300 leading-relaxed">
+                  Świadoma degustacja angażuje wszystkie zmysły: aromat, pierwsze wrażenie na języku, teksturę i finiszu. To pełne doświadczenie czyni poznawanie kawy sztuką.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-gray-700 p-6 rounded-lg text-center">
+                  <div className="w-12 h-12 bg-red-500 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </div>
+                  <h4 className="font-semibold mb-2">Nuty owocowe</h4>
+                  <p className="text-sm text-gray-300">Jagody, cytrusy, owoce pestkowe</p>
+                </div>
+                <div className="bg-gray-700 p-6 rounded-lg text-center">
+                  <div className="w-12 h-12 bg-yellow-500 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  </div>
+                  <h4 className="font-semibold mb-2">Nuty kwiatowe</h4>
+                  <p className="text-sm text-gray-300">Jaśmin, lawenda, róża</p>
+                </div>
+                <div className="bg-gray-700 p-6 rounded-lg text-center">
+                  <div className="w-12 h-12 bg-amber-600 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <h4 className="font-semibold mb-2">Nuty orzechowe</h4>
+                  <p className="text-sm text-gray-300">Migdał, orzech laskowy, włoski</p>
+                </div>
+                <div className="bg-gray-700 p-6 rounded-lg text-center">
+                  <div className="w-12 h-12 bg-amber-800 rounded-full mx-auto mb-4 flex itemsikations center justify-center">
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </div>
+                  <h4 className="font-semibold mb-2">Nuty czekoladowe</h4>
+                  <p className="text-sm text-gray-300">Gorzka czekolada, kakao, karmel</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gray-700 p-8 rounded-lg">
+              <h3 className="text-2xl font-serif font-medium text-center text-white mb-8">
+                Profil cuppingu naszych kaw
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="text-center">
+                  <h4 className="text-lg font-semibold text-amber-400 mb-3">Kolumbia – ciemne palenie</h4>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Aromat:</strong> bogata czekolada, karmel
+                  </p>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Smak:</strong> gorzka czekolada, brązowy cukier, delikatna pikantność
+                  </p>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Ciało:</strong> pełne, syropowe
+                  </p>
+                  <p className="text-sm text-gray-300">
+                    <strong>Finisz:</strong> długi, dymny, słodki
+                  </p>
+                </div>
+                <div className="text-center">
+                  <h4 className="text-lg font-semibold text-amber-400 mb-3">Swiss Water – bezkofeinowa</h4>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Aromat:</strong> orzechowy, lekko owocowy
+                  </p>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Smak:</strong> orzech laskowy, łagodna kwасowość, zbalansowany
+                  </p>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Ciało:</strong> średnie, gładkie
+                  </p>
+                  <p className="text-sm text-gray-300">
+                    <strong>Finisz:</strong> czysty, delikatnie słodki
+                  </p>
+                </div>
+                <div className="text-center">
+                  <h4 className="text-lg font-semibold text-amber-400 mb-3">Palenie francuskie</h4>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Aromat:</strong> dymny, prażony
+                  </p>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Smak:</strong> intensywny, przypalony, minimalna kwасowość
+                  </p>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Ciało:</strong> ciężkie, solidne
+                  </p>
+                  <p className="text-sm text-gray-300">
+                    <strong>Finisz:</strong> długi, wyraźnie dymny
+                  </p>
+                </div>
+                <div className="text-center">
+                  <h4 className="text-lg font-semibold text-amber-400 mb-3">Mieszanka śniadaniowa</h4>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Aromat:</strong> jasny, cytrusowy
+                  </p>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Smak:</strong> lekkie owoce, łagodna kwасowość, przyjazny profil
+                  </p>
+                  <p className="text-sm text-gray-300 mb-2">
+                    <strong>Ciało:</strong> lekkie do średniego
+                  </p>
+                  <p className="text-sm text-gray-300">
+                    <strong>Finisz:</strong> czysty, odświeżający
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-12 text-center">
+              <div className="max-w-3xl mx-auto">
+                <h3 className="text-2xl font-serif font-medium text-white mb-6">Rozwijanie podniebienia</h3>
+                <p className="text-gray-300 leading-relaxed">
+                  Podobnie jak degustacja wina czy czekolady, poznawanie kawy to umiejętność rozwijana z czasem. Zwróć uwagę na aromat przed pierwszym łykiem, obserwuj jak smak zmienia się wraz ze stygnięciem i korzystaj z opisów nut smakowych. Z praktyką odkryjesz niuanse, które sprawią, że każda filiżanka będzie osobistą historią.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-gray-50 to-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <span className="inline-block text-xs sm:text-sm font-medium uppercase tracking-widest text-amber-600 mb-3 sm:mb-4">
+                Dziedzictwo kawy
+              </span>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-medium text-gray-900 mb-6">
+                Podróż przez wieki
+              </h2>
+              <div className="w-0.5 h-8 sm:h-10 bg-amber-600 mx-auto mb-8"></div>
+            </div>
+
+            <div className="space-y-16">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div className="order-2 lg:order-1">
+                  <div className="flex items-center mb-4">
+                    <div className="w-3 h-3 bg-amber-600 rounded-full mr-4"></div>
+                    <span className="text-sm font-medium uppercase tracking-wider text-amber-600">Starożytna Etiopia</span>
+                  </div>
+                  <h3 className="text-2xl font-serif font-medium text-gray-900 mb-6">Legenda o Kaldim</h3>
+                  <p className="text-gray-600 mb-6 leading-relaxed">
+                    Historia zaczyna się w górskich rejonach Etiopii, gdzie pasterz o imieniu Kaldi zauważył, że jego kozy stają się niezwykle żywiołowe po zjedzeniu czerwonych jagód. Zaintrygowany spróbował ich sam i doświadczył energii, która na zawsze zmieniła świat.
+                  </p>
+                  <p className="text-gray-600 leading-relaxed">
+                    Lokalni mnisi zaczęli przygotowywać napar, który pozwalał im czuwać podczas długich modlitw. Wieść o niezwykłej mocy kawy rozprzestrzeniła się po świecie, niosąc ze sobą obietnicę energii i wspólnych chwil.
+                  </p>
+                </div>
+                <div className="order-1 lg:order-2">
+                  <RawImg
+                    image="https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2020/12/leaf.jpg"
+                    alt="Początki kawy w etiopskich górach"
+                    className="w-full h-80 object-cover rounded-lg shadow-lg"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                  <RawImg
+                    image="https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2020/12/coffeebean-iced-coffee-1.jpg"
+                    alt="Historyczne kawiarnie Bliskiego Wschodu"
+                    className="w-full h-80 object-cover rounded-lg shadow-lg"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center mb-4">
+                    <div className="w-3 h-3 bg-amber-600 rounded-full mr-4"></div>
+                    <span className="text-sm font-medium uppercase tracking-wider text-amber-600">XV wiek</span>
+                  </div>
+                  <h3 className="text-2xl font-serif font-medium text-gray-900 mb-6">Narodziny kawiarni</h3>
+                  <p className="text-gray-600 mb-6 leading-relaxed">
+                    Kawa dotarła przez Morze Czerwone do Jemenu, gdzie sufi wykorzystywali ją w rytuałach. Imperium Osmańskie pokochało kawę, а pierwsze kawiarnie w Stambule i Mekce stały się centrami dyskusji i życia towarzyskiego.
+                  </p>
+                  <p className="text-gray-600 leading-relaxed">
+                    Te miejsca, nazywane „szkołami mędrców”, sprzyjały wymianie idei i narodzinom ruchów społecznych. Kawa stała się napojem łączącym ludzi i inspirującym do działania.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div className="order-2 lg:order-1">
+                  <div className="flex items-center mb-4">
+                    <div className="w-3 h-3 bg-amber-600 rounded-full mr-4"></div>
+                    <span className="text-sm font-medium uppercase tracking-wider text-amber-600">XVII wiek</span>
+                  </div>
+                  <h3 className="text-2xl font-serif font-medium text-gray-900 mb-6">Europejskie przebudzenie</h3>
+                  <p className="text-gray-600 mb-6 leading-relaxed">
+                    Weneccy kupcy przywieźli kawę do Europy, gdzie początkowo budziła podejrzenia. Po błogosławieństwie papieża Klemensa VIII, rozprzestrzeniła się błyskawicznie. Londyńskie kawiarnie nazwano „uniwersytetami za pensa”.
+                  </p>
+                  <p className="text-gray-600 leading-relaxed">
+                    Kolonialne mocarstwa zakładały plantacje w Azji i na Karaibach, rozwijając nowe odmiany i metody obróbki, które ukształtowały przyszłość kawy.
+                  </p>
+                </div>
+                <div className="order-1 lg:order-2">
+                  <RawImg
+                    image="https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2020/12/coffeebean-coffee-cup-black.jpg"
+                    alt="Rozkwit kultury kawowej w Europie"
+                    className="w-full h-80 object-cover rounded-lg shadow-lg"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-amber-50 p-8 rounded-lg">
+                <div className="text-center mb-8">
+                  <div className="flex items-center justify-center mb-4">
+                    <div className="w-3 h-3 bg-amber-600 rounded-full mr-4"></div>
+                    <span className="text-sm font-medium uppercase tracking-wider text-amber-600">Współczesność</span>
+                  </div>
+                  <h3 className="text-2xl font-serif font-medium text-gray-900 mb-6">Rewolucja trzeciej fali</h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div>
+                    <p className="text-gray-600 mb-4 leading-relaxed">
+                      Kawa ewoluowała od zwykłego napoju do sztuki. Ruch trzeciej fali traktuje ją jak wino, zwracając uwagę na pochodzenie, obróbkę i metody parzenia. Palarnie współpracują bezpośrednio z farmerami, dbając o jakość i zrównoważony rozwój.
+                    </p>
+                    <p className="text-gray-600 leading-relaxed">
+                      To podejście obejmuje cały łańcuch – od gleby po filiżankę. Każdy etap ma znaczenie, by uhonorować tradycję i jednocześnie wprowadzać innowacje.
+                    </p>
                   </div>
                   <div>
-                    <h4
-                      style={{
-                        fontSize: isMobile ? "12px" : "14px",
-                        fontWeight: 900,
-                        margin: 0,
-                        marginBottom: "4px",
-                        letterSpacing: "0.01em",
-                        textTransform: "uppercase",
-                      }}
-                    >
-                      How to use
-                    </h4>
-                    <p
-                      style={{
-                        fontSize: isMobile ? "12px" : isTablet ? "14px" : "16px",
-                        fontWeight: 700,
-                        lineHeight: "1.5",
-                        margin: 0,
-                      }}
-                    >
-                      Take 1–2 gummies 30 minutes before bed. Enjoy calming flavors like Mixed Berry, Lavender Vanilla & more.
+                    <p className="text-gray-600 mb-4 leading-relaxed">
+                      Dziś kawa łączy ponad dwa miliardy ludzi w codziennym rytuale. Symbolizuje zrównoważony rozwój, społeczność i dążenie do doskonałości. W naszej palarni kontynuujemy tę tradycję, przesuwając granice jakości.
+                    </p>
+                    <p className="text-gray-600 leading-relaxed">
+                      Program degustacyjny pozwala Ci stać się częścią tej historii, doświadczając na własnej skórze wielowiekowej ewolucji kawy.
                     </p>
                   </div>
                 </div>
               </div>
             </div>
-            <div
-              style={{
-                alignItems: "center",
-                backgroundColor: "rgb(16, 10, 62)",
-                borderRadius: isMobile ? "20px" : "40px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                overflowX: "hidden",
-                overflowY: "hidden",
-                padding: isMobile ? "32px 20px" : "64px 40px",
-                boxSizing: "border-box",
-              }}
-            >
-              <div style={{ textAlign: "center", boxSizing: "border-box", padding: isMobile ? "20px" : "40px" }}>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 sm:py-16 lg:py-20 bg-gray-100">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="max-w-2xl mx-auto text-center bg-white rounded-lg p-8 sm:p-12 shadow-lg">
+            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-medium text-gray-900 mb-4 sm:mb-6">
+              Zostań na bieżąco
+            </h3>
+            <p className="text-base sm:text-lg text-gray-600 mb-6 sm:mb-8">
+              Zapisz się na newsletter, aby otrzymywać aktualności AMAYA, unikalne oferty i dostęp do produktów limitowanych.
+            </p>
+            <form className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+              <input
+                type="email"
+                placeholder="Wpisz adres e-mail"
+                required
+                className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-center sm:text-left"
+              />
+              <button
+                type="submit"
+                className="bg-gray-800 hover:bg-gray-900 text-amber-600 font-medium uppercase tracking-wide text-sm px-6 py-3 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-700 focus:ring-offset-2 whitespace-nowrap"
+              >
+                Zapisz się
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-gray-800 text-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-8 sm:py-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="text-center lg:text-left">
+              <h4 className="text-sm font-semibold uppercase tracking-wider mb-4">O nas</h4>
+              <ul className="space-y-2 text-xs uppercase tracking-wide">
+                <li>
+                  <a href="#content" className="hover:text-gray-300 transition-colors">
+                    Informacje o degustacji
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:info@amayaroasting.com" className="hover:text-gray-300 transition-colors">
+                    Kontakt
+                  </a>
+                </li>
+                <li>
+                  <a href="#content" className="hover:text-gray-300 transition-colors">
+                    Wybór kaw
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="text-center lg:text-left">
+              <h4 className="text-sm font-semibold uppercase tracking-wider mb-4">Śledź nas</h4>
+              <div className="flex justify-center lg:justify-start space-x-4">
+                <a
+                  href="https://instagram.com/amayaroasting"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-gray-300 transition-colors"
+                >
+                  <span className="sr-only">Instagram</span>
+                  <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://facebook.com/amayaroasting"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-gray-300 transition-colors"
+                >
+                  <span className="sr-only">Facebook</span>
+                  <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-gray-700">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-4 sm:py-6">
+            <div className="flex flex-col sm:flex-row items-center justify-between text-xs uppercase tracking-wide">
+              <div className="mb-4 sm:mb-0">© 2020 Amaya. Wszelkie prawa zastrzeżone.</div>
+              <div className="mb-4 sm:mb-0">
                 <RawImg
-                  alt="Premium Sleep Gummies"
-                  image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea607/67a52ef7cf6e8d6ddd6ef354_mixed-berry-bliss-gummie-x-webflow-template.png"
-                  css={{
-                    maxWidth: isMobile ? "200px" : "300px",
-                    width: "100%",
-                    height: "auto",
-                    filter: "drop-shadow(0 20px 40px rgba(0,0,0,0.3))",
-                    transition: "transform 0.3s ease",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.target.style.transform = "scale(1.05) rotate(5deg)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.transform = "scale(1) rotate(0deg)";
-                  }}
+                  image="https://www.amayatheme.redsun.design/roastery/wp-content/uploads/sites/2/2021/02/Amaya-logo-white-1.png"
+                  alt="Amaya Roastery"
+                  className="h-8 w-auto"
                 />
               </div>
+              <div>ponieważ kochamy kawę</div>
             </div>
           </div>
-        </section>
-      </SimpleSection>
-
-      {/* Detailed Product Information Section */}
-      <SimpleSection>
-        <section
-          style={{
-            backgroundColor: "rgb(255, 255, 255)",
-            padding: isMobile ? "60px 20px" : "100px 20px",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            style={{
-              maxWidth: "1200px",
-              margin: "0 auto",
-              boxSizing: "border-box",
-            }}
-          >
-            {/* Main Heading */}
-            <div style={{ textAlign: "center", marginBottom: isMobile ? "50px" : "80px" }}>
-              <h2
-                style={{
-                  fontSize: isMobile ? "36px" : "52px",
-                  fontWeight: "900",
-                  color: "#8186FF",
-                  marginBottom: "20px",
-                  lineHeight: "1.1",
-                  textShadow: "0 2px 4px rgba(0,0,0,0.1)",
-                }}
-              >
-                Why Our Premium Sleep Gummies Work So Effectively
-              </h2>
-              <p
-                style={{
-                  fontSize: isMobile ? "16px" : "20px",
-                  color: "#666",
-                  maxWidth: "800px",
-                  margin: "0 auto",
-                  lineHeight: "1.6",
-                }}
-              >
-                Scientifically formulated with premium natural ingredients for optimal sleep quality and restoration
-              </p>
-            </div>
-
-            {/* Benefits Grid */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
-                gap: isMobile ? "40px" : "60px",
-                marginBottom: isMobile ? "60px" : "100px",
-              }}
-            >
-              {/* How It Works */}
-              <div
-                style={{
-                  backgroundColor: "#f8f9fa",
-                  borderRadius: "20px",
-                  padding: isMobile ? "30px" : "40px",
-                  boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
-                }}
-              >
-                <h3
-                  style={{
-                    fontSize: isMobile ? "24px" : "32px",
-                    fontWeight: "800",
-                    color: "#333",
-                    marginBottom: "20px",
-                    lineHeight: "1.2",
-                  }}
-                >
-                  How It Works
-                </h3>
-                <p
-                  style={{
-                    fontSize: "14px",
-                    color: "#555",
-                    lineHeight: "1.7",
-                    marginBottom: "15px",
-                  }}
-                >
-                  Our advanced sleep formula works with your body's natural circadian rhythm to promote deep, restorative sleep.
-                  The carefully balanced blend of melatonin and natural botanicals helps regulate your sleep-wake cycle,
-                  allowing you to fall asleep faster and enjoy uninterrupted rest throughout the night.
-                </p>
-                <p
-                  style={{
-                    fontSize: "14px",
-                    color: "#555",
-                    lineHeight: "1.7",
-                  }}
-                >
-                  Unlike harsh sleep medications, our gummies provide gentle support that works in harmony with your body's
-                  natural processes, ensuring you wake up refreshed and energized without any grogginess or dependency concerns.
-                </p>
-              </div>
-
-              {/* Premium Ingredients */}
-              <div
-                style={{
-                  backgroundColor: "#f8f9fa",
-                  borderRadius: "20px",
-                  padding: isMobile ? "30px" : "40px",
-                  boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
-                }}
-              >
-                <h3
-                  style={{
-                    fontSize: isMobile ? "24px" : "32px",
-                    fontWeight: "800",
-                    color: "#333",
-                    marginBottom: "20px",
-                    lineHeight: "1.2",
-                  }}
-                >
-                  Premium Quality Ingredients
-                </h3>
-                <p
-                  style={{
-                    fontSize: "14px",
-                    color: "#555",
-                    lineHeight: "1.7",
-                    marginBottom: "15px",
-                  }}
-                >
-                  We source only the highest quality, clinically-tested ingredients from trusted suppliers worldwide.
-                  Our melatonin is pharmaceutical-grade and precisely dosed for optimal effectiveness, while our botanical
-                  extracts are standardized to ensure consistent potency in every gummy.
-                </p>
-                <p
-                  style={{
-                    fontSize: "14px",
-                    color: "#555",
-                    lineHeight: "1.7",
-                  }}
-                >
-                  Each batch undergoes rigorous third-party testing for purity, potency, and safety. We use natural fruit
-                  flavors and colors, avoiding artificial additives, ensuring a clean and effective product you can trust.
-                </p>
-              </div>
-            </div>
-
-            {/* Key Benefits Section */}
-            <div style={{ marginBottom: isMobile ? "60px" : "80px" }}>
-              <h3
-                style={{
-                  fontSize: isMobile ? "28px" : "38px",
-                  fontWeight: "800",
-                  color: "#8186FF",
-                  textAlign: "center",
-                  marginBottom: isMobile ? "30px" : "50px",
-                  lineHeight: "1.2",
-                }}
-              >
-                Key Benefits You'll Experience
-              </h3>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)",
-                  gap: isMobile ? "20px" : "30px",
-                }}
-              >
-                <div style={{ textAlign: "center", padding: "20px" }}>
-                  <div
-                    style={{
-                      fontSize: "40px",
-                      marginBottom: "15px",
-                    }}
-                  >
-                    ⚡
-                  </div>
-                  <h4
-                    style={{
-                      fontSize: "18px",
-                      fontWeight: "700",
-                      color: "#333",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    Faster Sleep Onset
-                  </h4>
-                  <p
-                    style={{
-                      fontSize: "13px",
-                      color: "#666",
-                      lineHeight: "1.5",
-                    }}
-                  >
-                    Fall asleep 2-3x faster than usual, typically within 15-30 minutes of taking your gummy
-                  </p>
-                </div>
-
-                <div style={{ textAlign: "center", padding: "20px" }}>
-                  <div
-                    style={{
-                      fontSize: "40px",
-                      marginBottom: "15px",
-                    }}
-                  >
-                    🌙
-                  </div>
-                  <h4
-                    style={{
-                      fontSize: "18px",
-                      fontWeight: "700",
-                      color: "#333",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    Deeper Sleep Quality
-                  </h4>
-                  <p
-                    style={{
-                      fontSize: "13px",
-                      color: "#666",
-                      lineHeight: "1.5",
-                    }}
-                  >
-                    Experience longer, more restorative REM cycles for better recovery and mental clarity
-                  </p>
-                </div>
-
-                <div style={{ textAlign: "center", padding: "20px" }}>
-                  <div
-                    style={{
-                      fontSize: "40px",
-                      marginBottom: "15px",
-                    }}
-                  >
-                    ☀️
-                  </div>
-                  <h4
-                    style={{
-                      fontSize: "18px",
-                      fontWeight: "700",
-                      color: "#333",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    No Morning Grogginess
-                  </h4>
-                  <p
-                    style={{
-                      fontSize: "13px",
-                      color: "#666",
-                      lineHeight: "1.5",
-                    }}
-                  >
-                    Wake up refreshed and alert, ready to tackle your day with sustained energy
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Ingredient Breakdown */}
-            <div
-              style={{
-                backgroundImage: "linear-gradient(135deg, #8186FF 0%, #a855f7 100%)",
-                borderRadius: "30px",
-                padding: isMobile ? "40px 25px" : "60px 50px",
-                color: "white",
-                boxShadow: "0 15px 40px rgba(129, 134, 255, 0.3)",
-              }}
-            >
-              <h3
-                style={{
-                  fontSize: isMobile ? "28px" : "36px",
-                  fontWeight: "800",
-                  textAlign: "center",
-                  marginBottom: isMobile ? "30px" : "40px",
-                  lineHeight: "1.2",
-                }}
-              >
-                What Makes Our Formula Special
-              </h3>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
-                  gap: isMobile ? "25px" : "40px",
-                }}
-              >
-                <div>
-                  <h4
-                    style={{
-                      fontSize: "20px",
-                      fontWeight: "700",
-                      marginBottom: "15px",
-                      color: "#fff",
-                    }}
-                  >
-                    Natural Melatonin Complex
-                  </h4>
-                  <p
-                    style={{
-                      fontSize: "14px",
-                      lineHeight: "1.6",
-                      color: "rgba(255,255,255,0.9)",
-                      marginBottom: "20px",
-                    }}
-                  >
-                    Our pharmaceutical-grade melatonin is carefully dosed between 2-5mg per gummy, providing the optimal
-                    amount to regulate your circadian rhythm without causing dependency or next-day drowsiness.
-                  </p>
-                </div>
-
-                <div>
-                  <h4
-                    style={{
-                      fontSize: "20px",
-                      fontWeight: "700",
-                      marginBottom: "15px",
-                      color: "#fff",
-                    }}
-                  >
-                    Calming Botanical Blend
-                  </h4>
-                  <p
-                    style={{
-                      fontSize: "14px",
-                      lineHeight: "1.6",
-                      color: "rgba(255,255,255,0.9)",
-                      marginBottom: "20px",
-                    }}
-                  >
-                    Enhanced with chamomile, passionflower, and L-theanine - time-tested botanicals that work synergistically
-                    to reduce stress, calm the mind, and prepare your body for restful sleep.
-                  </p>
-                </div>
-
-                <div>
-                  <h4
-                    style={{
-                      fontSize: "20px",
-                      fontWeight: "700",
-                      marginBottom: "15px",
-                      color: "#fff",
-                    }}
-                  >
-                    Precision Formulation
-                  </h4>
-                  <p
-                    style={{
-                      fontSize: "14px",
-                      lineHeight: "1.6",
-                      color: "rgba(255,255,255,0.9)",
-                    }}
-                  >
-                    Each ingredient is precisely measured and balanced to work together harmoniously, maximizing effectiveness
-                    while minimizing any potential side effects or interactions.
-                  </p>
-                </div>
-
-                <div>
-                  <h4
-                    style={{
-                      fontSize: "20px",
-                      fontWeight: "700",
-                      marginBottom: "15px",
-                      color: "#fff",
-                    }}
-                  >
-                    Clean & Pure
-                  </h4>
-                  <p
-                    style={{
-                      fontSize: "14px",
-                      lineHeight: "1.6",
-                      color: "rgba(255,255,255,0.9)",
-                    }}
-                  >
-                    Made with organic ingredients, natural fruit flavors, and no artificial preservatives, colors, or fillers.
-                    Gluten-free, vegan-friendly, and manufactured in FDA-certified facilities.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </SimpleSection>
-
-      {/* Footer */}
-      <SimpleSection >
-        <footer
-          style={{
-            alignSelf: "stretch",
-            backgroundColor: "rgb(255, 255, 255)",
-            padding: isMobile ? "0 10px 10px" : "0 20px 20px",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "rgb(16, 10, 62)",
-              backgroundImage: 'url("https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a2793dd971b88d1c9a6bc3_footer-v1-bg-gummie-x-webflow-template.svg")',
-              backgroundPosition: "0px 100%",
-              backgroundRepeat: "no-repeat",
-              borderRadius: isMobile ? "20px" : "40px",
-              maxWidth: "100%",
-              margin: "84px auto 0",
-              padding: isMobile ? "40px 0 50px" : "80px 0 100px",
-              boxSizing: "border-box",
-            }}
-          >
-            <div
-              style={{
-                maxWidth: "1272px",
-                margin: "0 auto",
-                padding: isMobile ? "0 12px" : "0 24px",
-                boxSizing: "border-box",
-              }}
-            >
-              <div>
-                <div
-                  style={{
-                    alignItems: "start",
-                    display: "grid",
-                    gap: isMobile ? "28px" : "55px",
-                    gridTemplateColumns: isMobile ? "1fr" : "auto auto auto auto",
-                    gridTemplateRows: "auto",
-                    justifyContent: "space-between",
-                    boxSizing: "border-box",
-                  }}
-                >
-                  <div style={{ boxSizing: "border-box" }}>
-                    <div style={{ display: "inline-block", maxWidth: "100%" }}>
-                      <RawImg
-                        alt="Footer Logo"
-                        image="https://cdn.prod.website-files.com/67a213c5f2009abc920ea5d1/67a27a0f727f5478c590630d_footer-logo-gummie-x-webflow-template.svg"
-                        css={{ display: "inline-block", maxWidth: isMobile ? "120px" : "160px", verticalAlign: "middle" }}
-                      />
-                    </div>
-                    <div style={{ marginTop: isMobile ? "12px" : "16px" }}>
-                      <p
-                        style={{
-                          color: "rgb(234, 234, 242)",
-                          fontSize: isMobile ? "11px" : "14px",
-                          lineHeight: "1.5",
-                          overflowWrap: "break-word",
-                          wordWrap: "break-word",
-                          hyphens: "auto",
-                        }}
-                      >
-                        <span>Copyright © Gummie | Designed by </span>
-                        <a
-                          target="_blank"
-                          href="https://www.brixtemplates.com/"
-                          style={{
-                            color: "rgb(255, 255, 255)",
-                            cursor: "pointer",
-                            transitionDuration: "0.3s",
-                            transitionProperty: "color",
-                            textDecoration: "none",
-                          }}
-                        >
-                          BRIX Templates
-                        </a>
-                        <span> - Powered by </span>
-                        <a
-                          target="_blank"
-                          href="https://www.webflow.com/"
-                          style={{
-                            color: "rgb(255, 255, 255)",
-                            cursor: "pointer",
-                            transitionDuration: "0.3s",
-                            transitionProperty: "color",
-                            textDecoration: "none",
-                          }}
-                        >
-                          Webflow
-                        </a>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                style={{
-                  alignItems: "center",
-                  display: "flex",
-                  gap: isMobile ? "16px" : "32px",
-                  justifyContent: "space-between",
-                  paddingTop: isMobile ? "40px" : "80px",
-                  flexDirection: isMobile ? "column" : "row",
-                  boxSizing: "border-box",
-                }}
-              >
-                <div style={{ maxWidth: "620px", boxSizing: "border-box" }} />
-                <div style={{ maxWidth: "430px", width: "100%", boxSizing: "border-box" }}>
-                  <form name="wf-form-Footer-Form" method="get" style={{ width: "100%" }}>
-                    <div style={{ position: "relative" }} />
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-        </footer>
-      </SimpleSection>
-
-      {/* Cart Component */}
-      <Cart isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        </div>
+      </footer>
     </div>
   );
 }
